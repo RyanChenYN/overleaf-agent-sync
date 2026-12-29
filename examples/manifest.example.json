@@ -1,0 +1,5 @@
+[
+  { "path": "paper/sections/intro.tex", "local": "work/sections/intro.tex", "base": "snapshot/sections/intro.tex" },
+  { "path": "paper/sections/new_section.tex", "local": "work/sections/new_section.tex" },
+  { "path": "paper/figs/overview.pdf", "local": "work/figs/overview.pdf" }
+]

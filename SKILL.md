@@ -1,0 +1,35 @@
+---
+name: overleaf-agent-sync
+description: Read, edit, upload and compile files of an Overleaf project with the overleaf-agent-sync CLI, reusing the user's Overleaf Workshop login in VS Code. Use when the user asks to look at, change, sync or compile their Overleaf project.
+---
+
+# Working on an Overleaf project with overleaf-agent-sync
+
+`overleaf-agent-sync` talks to Overleaf through the user's existing Overleaf Workshop login. Run it as `overleaf-agent-sync ...` (or `node <overleaf-agent-sync>/bin/overleaf-agent-sync.js ...`). `<project>` is the project id or URL.
+
+## Rules
+
+- **Read freely, write only with consent.** `tree`, `pull` and `verify` are read-only. Ask the user before every `push`, `mkdir` or `compile --main`, saying which files or folders change.
+- **Never handle credentials yourself.** Do not read, print or copy the VS Code state database, cookies or tokens. Never ask the user for their Overleaf password.
+- **Exit code 3 means the session expired.** Stop and ask the user to log in again with Overleaf Workshop in VS Code (`Overleaf: Login`). Do not retry in a loop.
+- **Work at a human pace** on the user's own project: no polling, no loops over many projects (Overleaf's Acceptable Use Policy).
+- Never delete or rename project files; overleaf-agent-sync cannot, and you should not work around it.
+
+## Workflow for an edit
+
+1. Look: `overleaf-agent-sync tree <project> [folder]`.
+2. Snapshot what you will change: `overleaf-agent-sync pull <project> <folder> <snapshotDir>`. Keep this copy unchanged; it is the `base`.
+3. Edit a separate working copy. If a LaTeX toolchain is available, compile locally first.
+4. Write a manifest (UTF-8 JSON, relative paths are resolved from the manifest's folder):
+   ```json
+   [{ "path": "<folder>/sections/intro.tex", "local": "work/sections/intro.tex", "base": "snapshot/sections/intro.tex" }]
+   ```
+   New folders must exist first: `overleaf-agent-sync mkdir <project> <folder/sub>`.
+5. After the user agrees: `overleaf-agent-sync push <project> manifest.json`.
+   - `STOP: the project copy differs from "base"` means someone edited the file meanwhile. Pull again, redo the edit on the new text, and tell the user.
+6. Check: `overleaf-agent-sync verify <project> manifest.json`. Report success only if every entry says `MATCH`.
+7. Compile: `overleaf-agent-sync compile <project> out/ [--clear]` and read `out/output.log` for errors. To compile a file that is not the main document, use `--main <path.tex>`; it switches the main document temporarily and restores it. Ask first, and report the "main document restored" line.
+
+## Reporting
+
+Tell the user which files changed in the project, that `verify` matched, and the compile result. Do not paste the manifest's absolute local paths if they reveal private folder names the user did not mention.
