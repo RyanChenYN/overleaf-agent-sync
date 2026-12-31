@@ -1,0 +1,575 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"
+     role="img" aria-labelledby="title description">
+  <title id="title">overleaf-agent-sync</title>
+  <desc id="description">An AI coding agent reads an Overleaf paper from the terminal, edits a sentence live, checks the result byte by byte and compiles a PDF. Agent edits appear live. Changes by co-authors are protected. Works with Claude Code, Codex and more.</desc>
+  <style>
+    svg {
+      font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      fill: #fff;
+    }
+    text.headline, .headline text {
+      font-weight: 800;
+      letter-spacing: -.048em;
+      text-anchor: middle;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .accent { fill: #4CC24A; }
+    .secondary { fill: #9CA3AF; }
+    .scene { opacity: 0; }
+    #end { opacity: 1; }
+
+    /* A step at each boundary makes the scene intervals disjoint. */
+
+    #paper { animation: show-paper 18s infinite step-end; }
+    @keyframes show-paper {
+      0% { opacity: 1; }
+      8.333333%, 100% { opacity: 0; }
+    }
+
+    #terminal { animation: show-terminal 18s infinite step-end; }
+    @keyframes show-terminal {
+      0% { opacity: 0; }
+      8.333333% { opacity: 1; }
+      16.666667%, 100% { opacity: 0; }
+    }
+
+    #together { animation: show-together 18s infinite step-end; }
+    @keyframes show-together {
+      0% { opacity: 0; }
+      16.666667% { opacity: 1; }
+      25%, 100% { opacity: 0; }
+    }
+
+    #read { animation: show-read 18s infinite step-end; }
+    @keyframes show-read {
+      0% { opacity: 0; }
+      25% { opacity: 1; }
+      36.111111%, 100% { opacity: 0; }
+    }
+
+    #edit { animation: show-edit 18s infinite step-end; }
+    @keyframes show-edit {
+      0% { opacity: 0; }
+      36.111111% { opacity: 1; }
+      52.777778%, 100% { opacity: 0; }
+    }
+
+    #check { animation: show-check 18s infinite step-end; }
+    @keyframes show-check {
+      0% { opacity: 0; }
+      52.777778% { opacity: 1; }
+      64.444444%, 100% { opacity: 0; }
+    }
+
+    #compile { animation: show-compile 18s infinite step-end; }
+    @keyframes show-compile {
+      0% { opacity: 0; }
+      64.444444% { opacity: 1; }
+      72.222222%, 100% { opacity: 0; }
+    }
+
+    #password { animation: show-password 18s infinite step-end; }
+    @keyframes show-password {
+      0% { opacity: 0; }
+      72.222222% { opacity: 1; }
+      77.777778%, 100% { opacity: 0; }
+    }
+
+    #coauthor { animation: show-coauthor 18s infinite step-end; }
+    @keyframes show-coauthor {
+      0% { opacity: 0; }
+      77.777778% { opacity: 1; }
+      83.333333%, 100% { opacity: 0; }
+    }
+
+    #verified { animation: show-verified 18s infinite step-end; }
+    @keyframes show-verified {
+      0% { opacity: 0; }
+      83.333333% { opacity: 1; }
+      88.888889%, 100% { opacity: 0; }
+    }
+
+    #end { animation: show-end 18s infinite step-end; }
+    @keyframes show-end {
+      0% { opacity: 0; }
+      88.888889% { opacity: 1; }
+      98.333333% { opacity: 1; animation-timing-function: linear; }
+      100% { opacity: 0; }
+    }
+
+    /* Entrances use local coordinates centered on each composition. */
+
+    .page-in { animation: page-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes page-in {
+      0% { opacity: 0; transform: scale(.68); }
+      1.333333%, 100% { opacity: 1; transform: scale(1); }
+    }
+
+    .first-line { animation: first-line 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes first-line {
+      0% { transform: translateY(14px) scale(.95); }
+      1%, 100% { transform: none; }
+    }
+
+    .prompt-in { animation: prompt-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes prompt-in {
+      0%, 8.333333% { transform: scale(.72); }
+      9.333333%, 100% { transform: none; }
+    }
+
+    .second-line { animation: second-line 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes second-line {
+      0%, 8.333333% { transform: translateY(14px) scale(.95); }
+      9.333333%, 100% { transform: none; }
+    }
+
+    .blink { animation: blink 18s infinite linear; }
+    @keyframes blink {
+      0%, 10.222222% { opacity: 1; }
+      10.888889% { opacity: 0; }
+      12.444444% { opacity: 0; }
+      13.111111% { opacity: 1; }
+      14.888889% { opacity: 1; }
+      15.555556% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    .join-left { animation: join-left 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes join-left {
+      0%, 16.666667% { transform: translateX(-250px); }
+      18.055556%, 100% { transform: none; }
+    }
+
+    .join-right { animation: join-right 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes join-right {
+      0%, 16.666667% { transform: translateX(250px); }
+      18.055556%, 100% { transform: none; }
+    }
+
+    .join-line { animation: join-line 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes join-line {
+      0%, 16.666667% { transform: scale(.88); }
+      17.777778%, 100% { transform: none; }
+    }
+
+    .name-in { animation: name-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes name-in {
+      0%, 22.222222% { opacity: 0; transform: translateY(12px); }
+      23.111111%, 100% { opacity: 1; transform: none; }
+    }
+
+    .read-in { animation: read-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes read-in {
+      0%, 25% { transform: translateX(-36px); }
+      26.055556%, 100% { transform: none; }
+    }
+
+    /* Each filename advances by one 16 px cell per step. */
+
+    .file0 { animation: file0 18s infinite steps(6, end); }
+    @keyframes file0 {
+      0%, 25.277778% { transform: translateX(0); }
+      26.277778%, 100% { transform: translateX(96px); }
+    }
+
+    .file1 { animation: file1 18s infinite steps(8, end); }
+    @keyframes file1 {
+      0%, 26.611111% { transform: translateX(0); }
+      27.833333%, 100% { transform: translateX(128px); }
+    }
+
+    .file2 { animation: file2 18s infinite steps(18, end); }
+    @keyframes file2 {
+      0%, 28.166667% { transform: translateX(0); }
+      30.388889%, 100% { transform: translateX(288px); }
+    }
+
+    .file3 { animation: file3 18s infinite steps(19, end); }
+    @keyframes file3 {
+      0%, 30.722222% { transform: translateX(0); }
+      33.055556%, 100% { transform: translateX(304px); }
+    }
+
+    .file4 { animation: file4 18s infinite steps(8, end); }
+    @keyframes file4 {
+      0%, 33.388889% { transform: translateX(0); }
+      34.5%, 100% { transform: translateX(128px); }
+    }
+
+    .branches { animation: branches 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes branches {
+      0%, 26.333333% { opacity: 0; }
+      27.444444%, 100% { opacity: 1; }
+    }
+
+    .edit-in { animation: edit-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes edit-in {
+      0%, 36.111111% { transform: translateY(-15px) scale(.94); }
+      37.111111%, 100% { transform: none; }
+    }
+
+    .strike { animation: strike 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes strike {
+      0%, 38.888889% { transform: scaleX(0); }
+      40%, 100% { transform: scaleX(1); }
+    }
+
+    .erase { animation: erase 18s infinite ease-out; }
+    @keyframes erase {
+      0%, 40.555556% { opacity: 1; }
+      41.388889%, 100% { opacity: 0; }
+    }
+
+    .flag-in { animation: flag-in 18s infinite ease-out; }
+    @keyframes flag-in {
+      0%, 41.222222% { opacity: 0; }
+      41.888889%, 100% { opacity: 1; }
+    }
+
+    /* The clip and the caret share the same 35 advances of 14.5 px. */
+
+    .typing { animation: typing 18s infinite steps(35, end); }
+    @keyframes typing {
+      0%, 41.666667% { transform: translateX(0); }
+      49.444444%, 100% { transform: translateX(507.5px); }
+    }
+
+    .check-in { animation: check-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes check-in {
+      0%, 52.777778% { transform: scale(.9); }
+      53.888889%, 100% { transform: none; }
+    }
+
+    /* Start at 9.72 s, then advance one row every 300 ms. */
+    .filename { animation: brighten 18s var(--delay) infinite ease-out; }
+    @keyframes brighten {
+      0%, 54% { fill: #9CA3AF; }
+      55%, 100% { fill: #fff; }
+    }
+
+    .leader {
+      stroke: #6B7280;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 1 9;
+    }
+    .match-in { animation: match-in 18s var(--delay) infinite ease-out; }
+    @keyframes match-in {
+      0%, 54% { opacity: 0; }
+      55%, 100% { opacity: 1; }
+    }
+
+    .tick {
+      fill: none;
+      stroke: #4CC24A;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100;
+      animation: tick 18s var(--delay) infinite ease-out;
+    }
+    @keyframes tick {
+      0%, 54% { stroke-dashoffset: 100; }
+      55.333333%, 100% { stroke-dashoffset: 0; }
+    }
+
+    .check-summary { animation: check-summary 18s infinite ease-out; }
+    @keyframes check-summary {
+      0%, 60.777778% { opacity: 0; }
+      61.888889%, 100% { opacity: 1; }
+    }
+
+    .compile-in { animation: compile-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes compile-in {
+      0%, 64.444444% { transform: translateY(14px) scale(.94); }
+      65.222222%, 100% { transform: none; }
+    }
+
+    .drop { animation: drop 18s infinite ease-in; }
+    @keyframes drop {
+      0%, 64.444444% { transform: translateY(-88px); }
+      65.377778% { transform: translateY(9px); animation-timing-function: ease-out; }
+      65.883333% { transform: translateY(-4px); animation-timing-function: ease-in-out; }
+      66.466667%, 100% { transform: none; }
+    }
+
+    .password-in { animation: password-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes password-in {
+      0%, 72.222222% { transform: scale(.91); }
+      73.111111%, 100% { transform: none; }
+    }
+
+    .coauthor-in { animation: coauthor-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes coauthor-in {
+      0%, 77.777778% { transform: translateY(20px); }
+      78.722222%, 100% { transform: none; }
+    }
+
+    .verified-in { animation: verified-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes verified-in {
+      0%, 83.333333% { transform: scale(.91); }
+      84.333333%, 100% { transform: none; }
+    }
+
+    .wordmark {
+      transform-origin: 480px 236px;
+      animation: initials-in 18s infinite cubic-bezier(.16, 1, .3, 1);
+    }
+    @keyframes initials-in {
+      0%, 88.888889% { opacity: 0; transform: scale(.72); }
+      90.222222%, 100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Each white suffix grows from its moving initial between 16.4 and 17 s. */
+    .wordmark .accent, .wordmark .suffix {
+      animation: expand-name 18s infinite cubic-bezier(.4, 0, .2, 1);
+    }
+    .wordmark .suffix { --start-opacity: 0; --start-scale: 0; }
+    @keyframes expand-name {
+      0%, 91.111111% {
+        opacity: var(--start-opacity, 1);
+        transform: translateX(var(--shift)) scale(var(--start-scale, 1));
+      }
+      94.444444%, 100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .underline { animation: underline 18s infinite ease-out; }
+    @keyframes underline {
+      0%, 94.444444% { transform: scaleX(0); }
+      96.555556%, 100% { transform: scaleX(1); }
+    }
+
+    .subtitle { animation: subtitle 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    @keyframes subtitle {
+      0%, 95.166667% { opacity: 0; transform: translateY(10px); }
+      96.388889%, 100% { opacity: 1; transform: none; }
+    }
+
+  </style>
+
+  <defs>
+    <g id="document">
+      <g fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">
+        <path d="M-28-49 H15 L39-25 V38 Q39 49 28 49 H-28 Q-39 49-39 38 V-38 Q-39-49-28-49 Z"/>
+        <path d="M15-49 V-32 Q15-25 22-25 H39"/>
+      </g>
+      <path d="M-22-22 H-6 M-22-9 H22 M-22 4 H10" fill="none" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round"/>
+      <text x="-24" y="35" font-size="24" font-weight="800" letter-spacing="-1">TeX</text>
+    </g>
+    <g id="prompt">
+      <path d="M-65-28 L-35 0 L-65 28 M-23 28 H13" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/>
+    </g>
+    <g id="pdf">
+      <path d="M-43-68 H21 L55-34 V56 Q55 68 43 68 H-43 Q-55 68-55 56 V-56 Q-55-68-43-68 Z"/>
+      <path class="secondary" d="M21-68 V-44 Q21-34 31-34 H55 Z"/>
+      <path d="M-33-40 H-3 M-33-23 H33 M-33-8 H33 M-33 7 H12" stroke="#9CA3AF" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-35" y="23" width="70" height="30" rx="5" fill="#000"/>
+      <text y="46" font-weight="800" font-size="22" text-anchor="middle">PDF</text>
+    </g>
+
+    <clipPath id="row0"><rect class="file0" x="-96" y="-32" width="96" height="44"/></clipPath>
+    <clipPath id="row1"><rect class="file1" x="-128" y="-32" width="128" height="44"/></clipPath>
+    <clipPath id="row2"><rect class="file2" x="-288" y="-32" width="288" height="44"/></clipPath>
+    <clipPath id="row3"><rect class="file3" x="-304" y="-32" width="304" height="44"/></clipPath>
+    <clipPath id="row4"><rect class="file4" x="-128" y="-32" width="128" height="44"/></clipPath>
+    <clipPath id="reveal">
+      <rect class="typing" x="-507.5" y="-32" width="507.5" height="44"/>
+    </clipPath>
+  </defs>
+
+  <rect width="960" height="540" fill="#000"/>
+
+  <!-- 0 to 1.5 s -->
+  <g class="scene" id="paper">
+    <g transform="translate(480 143)">
+      <g class="page-in"><use href="#document"/></g>
+    </g>
+    <g transform="translate(480 320)">
+      <g class="headline first-line" font-size="98">
+        <text y="-20">Your paper lives</text>
+        <text y="87">on <tspan class="accent">Overleaf</tspan>.</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- 1.5 to 3 s -->
+  <g class="scene" id="terminal">
+    <g transform="translate(480 149)">
+      <g class="prompt-in">
+        <use href="#prompt"/>
+        <rect class="blink accent" x="27" y="-33" width="40" height="66" rx="2"/>
+      </g>
+    </g>
+    <g transform="translate(480 320)">
+      <g class="headline second-line" font-size="86">
+        <text y="-19">Your AI agent lives</text>
+        <text y="77">in the <tspan class="accent">terminal</tspan>.</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- 3 to 4.5 s -->
+  <g class="scene" id="together">
+    <g transform="translate(403 160)">
+      <g class="join-left"><use href="#document"/></g>
+    </g>
+    <g transform="translate(536 160) scale(.87)">
+      <g class="join-right">
+        <use href="#prompt"/>
+        <rect class="accent" x="27" y="-33" width="40" height="66" rx="2"/>
+      </g>
+    </g>
+    <g transform="translate(480 286)">
+      <g class="join-line"><text class="headline" y="23" font-size="66">Now they work together.</text></g>
+      <text class="name-in mono accent" y="101" text-anchor="middle" font-size="35" font-weight="600">overleaf-agent-sync</text>
+    </g>
+  </g>
+
+  <!-- 4.5 to 6.5 s -->
+  <g class="scene" id="read">
+    <g transform="translate(74 270)">
+      <text class="read-in" font-weight="800" letter-spacing="-.048em" y="48" font-size="140">Read.</text>
+    </g>
+    <g class="mono secondary" font-size="27" transform="translate(494 175)">
+      <path class="branches" d="M8 21 V201 H21 M8 45 H21 M8 97 H21 M8 149 H21" stroke="#9CA3AF" stroke-opacity=".4" stroke-width="2" fill="none"/>
+      <g transform="translate(0 0)"><text clip-path="url(#row0)" textLength="96" lengthAdjust="spacingAndGlyphs">paper/</text></g>
+      <g transform="translate(32 52)"><text clip-path="url(#row1)" textLength="128" lengthAdjust="spacingAndGlyphs">main.tex</text></g>
+      <g transform="translate(32 104)"><text clip-path="url(#row2)" textLength="288" lengthAdjust="spacingAndGlyphs">sections/intro.tex</text></g>
+      <g transform="translate(32 156)"><text clip-path="url(#row3)" textLength="304" lengthAdjust="spacingAndGlyphs">sections/method.tex</text></g>
+      <g transform="translate(32 208)"><text clip-path="url(#row4)" textLength="128" lengthAdjust="spacingAndGlyphs">refs.bib</text></g>
+    </g>
+  </g>
+
+  <!-- 6.5 to 9.5 s. A 58-cell line leaves 59.5 px at each edge. -->
+  <g class="scene" id="edit">
+    <g transform="translate(480 156)">
+      <g class="edit-in"><text class="headline" y="40" font-size="116">Edit. <tspan class="accent">Live.</tspan></text></g>
+    </g>
+    <rect x="32" y="239" width="896" height="166" rx="20" fill="#111" stroke="#fff" stroke-opacity=".13" stroke-width="1.5"/>
+    <g class="mono" font-size="26.35" transform="translate(59.5 343)">
+      <text transform="scale(1 1.1)" fill-opacity=".86" textLength="319" lengthAdjust="spacingAndGlyphs">Generative models have</text>
+      <g transform="translate(333.5 0)">
+        <g class="erase">
+          <text transform="scale(1 1.1)" fill-opacity=".86" textLength="362.5" lengthAdjust="spacingAndGlyphs">made remarkable progress.</text>
+          <rect class="strike" x="0" y="-10" width="348" height="2.8" rx="1.4"/>
+        </g>
+        <g clip-path="url(#reveal)">
+          <text transform="scale(1 1.1)" fill-opacity=".86" textLength="507.5" lengthAdjust="spacingAndGlyphs">advanced rapidly across modalities.</text>
+        </g>
+        <g class="flag-in">
+          <g class="typing">
+            <path class="accent" d="M-1-27 H2 V7 H-1 Z M2-27 H-62 Q-68-27-68-33 V-50 Q-68-56-62-56 H-4 Q2-56 2-50 Z"/>
+            <text x="-33" y="-36" font-size="17" font-weight="700" text-anchor="middle" fill="#000">agent</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- 9.5 to 11.6 s -->
+  <g class="scene" id="check">
+    <g transform="translate(480 96)">
+      <g class="check-in"><text class="headline" font-size="112" y="37">Check.</text></g>
+    </g>
+    <g class="mono" font-size="34" transform="translate(148 210)">
+      <g style="--delay: 0s">
+        <text class="filename" textLength="360" lengthAdjust="spacingAndGlyphs">sections/intro.tex</text>
+        <path class="leader" d="M380-9 H501"/>
+        <g class="match-in" font-weight="700">
+          <text x="520" textLength="100" lengthAdjust="spacingAndGlyphs">MATCH</text>
+          <path class="tick" pathLength="100" d="M638-11 l9 9 17-19"/>
+        </g>
+      </g>
+      <g transform="translate(0 60)" style="--delay: .3s">
+        <text class="filename" textLength="380" lengthAdjust="spacingAndGlyphs">sections/method.tex</text>
+        <path class="leader" d="M400-9 H501"/>
+        <g class="match-in" font-weight="700">
+          <text x="520" textLength="100" lengthAdjust="spacingAndGlyphs">MATCH</text>
+          <path class="tick" pathLength="100" d="M638-11 l9 9 17-19"/>
+        </g>
+      </g>
+      <g transform="translate(0 120)" style="--delay: .6s">
+        <text class="filename" textLength="160" lengthAdjust="spacingAndGlyphs">main.tex</text>
+        <path class="leader" d="M180-9 H501"/>
+        <g class="match-in" font-weight="700">
+          <text x="520" textLength="100" lengthAdjust="spacingAndGlyphs">MATCH</text>
+          <path class="tick" pathLength="100" d="M638-11 l9 9 17-19"/>
+        </g>
+      </g>
+      <g transform="translate(0 180)" style="--delay: .9s">
+        <text class="filename" textLength="160" lengthAdjust="spacingAndGlyphs">refs.bib</text>
+        <path class="leader" d="M180-9 H501"/>
+        <g class="match-in" font-weight="700">
+          <text x="520" textLength="100" lengthAdjust="spacingAndGlyphs">MATCH</text>
+          <path class="tick" pathLength="100" d="M638-11 l9 9 17-19"/>
+        </g>
+      </g>
+      <text class="check-summary secondary" x="332" y="262" font-size="32" text-anchor="middle">verified <tspan class="accent" font-weight="700">4 / 4</tspan></text>
+    </g>
+  </g>
+
+  <!-- 11.6 to 13 s -->
+  <g class="scene" id="compile">
+    <g transform="translate(480 177)">
+      <g class="drop"><use href="#pdf"/></g>
+    </g>
+    <g transform="translate(480 341)">
+      <g class="compile-in"><text class="headline" y="46" font-size="144">Compile.</text></g>
+    </g>
+  </g>
+
+  <!-- 13 to 16 s -->
+  <g class="scene headline" id="password" transform="translate(480 270)">
+    <g class="password-in"><text font-size="77" y="21">Agent edits appear live.</text></g>
+  </g>
+  <g class="scene headline" id="coauthor" transform="translate(480 270)">
+    <g class="coauthor-in" font-size="94">
+      <text y="-15">Never overwrites</text>
+      <text y="81">a co-author.</text>
+    </g>
+  </g>
+  <g class="scene headline" id="verified" transform="translate(480 270)">
+    <g class="verified-in"><text font-size="77" y="21">Verified byte by byte.</text></g>
+  </g>
+
+  <!-- 16 to 18 s. This is also the static view for reduced motion. -->
+  <g class="scene" id="end" text-anchor="middle">
+    <g class="wordmark mono" font-size="70" font-weight="700" aria-label="overleaf-agent-sync">
+      <g style="--shift: 316px">
+        <text class="accent" x="120" y="255">o</text>
+        <g class="suffix" style="transform-origin: 140px 236px">
+          <text x="160" y="255">v</text>
+          <text x="200" y="255">e</text>
+          <text x="240" y="255">r</text>
+          <text x="280" y="255">l</text>
+          <text x="320" y="255">e</text>
+          <text x="360" y="255">a</text>
+          <text x="400" y="255">f</text>
+          <text x="440" y="255">-</text>
+        </g>
+      </g>
+      <g style="--shift: -4px">
+        <text class="accent" x="480" y="255">a</text>
+        <g class="suffix" style="transform-origin: 500px 236px">
+          <text x="520" y="255">g</text>
+          <text x="560" y="255">e</text>
+          <text x="600" y="255">n</text>
+          <text x="640" y="255">t</text>
+          <text x="680" y="255">-</text>
+        </g>
+      </g>
+      <g style="--shift: -204px">
+        <text class="accent" x="720" y="255">s</text>
+        <g class="suffix" style="transform-origin: 740px 236px">
+          <text x="760" y="255">y</text>
+          <text x="800" y="255">n</text>
+          <text x="840" y="255">c</text>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(108 284)">
+      <rect class="underline accent" width="744" height="4" rx="2"/>
+    </g>
+    <text class="subtitle secondary" x="480" y="352" font-size="32" font-weight="500">Works with Claude Code, Codex and more.</text>
+  </g>
+</svg>

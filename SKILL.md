@@ -11,7 +11,7 @@ description: Read, edit, upload and compile files of an Overleaf project with th
 
 - **Read freely, write only with consent.** `tree`, `pull` and `verify` are read-only. Ask the user before every `push`, `mkdir` or `compile --main`, saying which files or folders change.
 - **Never handle credentials yourself.** Do not read, print or copy the VS Code state database, cookies or tokens. Never ask the user for their Overleaf password.
-- **Exit code 3 means the session expired.** Stop and ask the user to log in again with Overleaf Workshop in VS Code (`Overleaf: Login`). Do not retry in a loop.
+- **Do not log in yourself.** `login` opens a browser for the user to sign in; it needs a human. If there is no session yet, or exit code 3 means the session expired, stop and ask the user to run `overleaf-agent-sync login` once (or log in again with Overleaf Workshop in VS Code). Do not retry in a loop.
 - **Work at a human pace** on the user's own project: no polling, no loops over many projects (Overleaf's Acceptable Use Policy).
 - Never delete or rename project files; overleaf-agent-sync cannot, and you should not work around it.
 

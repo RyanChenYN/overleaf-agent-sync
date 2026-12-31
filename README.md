@@ -2,7 +2,9 @@
 
 [中文说明](README.zh-CN.md)
 
-Read, edit and compile an Overleaf project from the terminal, or let an AI coding agent (Claude Code, Codex, ...) do it, **without typing a password or creating a token**. `overleaf-agent-sync` reuses the login that the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension has already saved on your machine.
+<p align="center"><img src="assets/demo.svg" width="760" alt="overleaf-agent-sync: an AI agent reads, edits live, verifies and compiles an Overleaf project"></p>
+
+Read, edit and compile an Overleaf project from the terminal, or let an AI coding agent (Claude Code, Codex, ...) do it, **without typing a password or creating a token**. Run `overleaf-agent-sync login` once: a browser window opens, you log in to Overleaf, and the session is saved for later. (If you already use the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension, its login is reused automatically and you can skip `login`.)
 
 Edits go through Overleaf's real-time collaboration channel, exactly as if you typed them in the browser: they show up in the project history, and collaborators who have the project open see them live.
 
@@ -10,6 +12,7 @@ Edits go through Overleaf's real-time collaboration channel, exactly as if you t
 
 | Command | What it does | Changes the project? |
 | --- | --- | --- |
+| `login`   | Open a browser once, log in, and save the session | no |
 | `tree`    | List folders, documents and binary files; marks the main document | no |
 | `pull`    | Download a folder (or the whole project) to a local folder | no |
 | `verify`  | Compare the files in a manifest with the project, byte by byte | no |
@@ -22,19 +25,24 @@ Safety built in:
 - **No silent overwrite.** Give each manifest entry a `base` (the version your edit started from). If the project copy no longer equals `base`, because someone else edited it meanwhile, `push` stops before writing anything for that file.
 - **Self-checked edits.** The edit is computed as a diff and replayed locally; only if the replay gives exactly your new text is it sent.
 - **Stops on the first failure** and reports what was done.
-- **Credentials never leave memory**: the cookie and CSRF token are read from VS Code's local database, sent only to the Overleaf server, and never printed or written to disk.
+- **Credentials stay yours.** `login` reads only Overleaf's own cookies, in a throwaway browser profile that never touches your normal browser or any other site. The cookie and CSRF token are sent only to the Overleaf server and never printed; the single copy on disk is the session file in your home directory (`~/.overleaf-agent-sync/session.json`), written with owner-only permissions.
 
 ## Requirements
 
-- Node.js **22.5 or newer** (uses the built-in `node:sqlite`, `fetch` and `FormData`).
-- VS Code (or Insiders, VSCodium, Cursor) with the **Overleaf Workshop** extension, logged in to your Overleaf account (command palette: `Overleaf: Login`).
+- Node.js **22.5 or newer** (uses the built-in `node:sqlite`, `fetch` and `WebSocket`).
+- Git (`npm install` fetches Overleaf's socket.io-client fork from GitHub).
+- A login, by either route:
+  - **`overleaf-agent-sync login`** (recommended): needs a Chromium-based browser (Chrome, Edge, Brave or Chromium) installed; or
+  - the **Overleaf Workshop** VS Code extension, logged in to your Overleaf account (command palette: `Overleaf: Login`).
+
+The tool takes two things from Overleaf Workshop only as fallbacks: the login (replaced by `login`) and two libraries (replaced by `npm install`). With both done, VS Code is not needed.
 
 ## Install
 
 ```bash
-git clone https://github.com/<you>/overleaf-agent-sync.git
+git clone https://github.com/RyanChenYN/overleaf-agent-sync.git
 cd overleaf-agent-sync
-npm install          # optional: without it, overleaf-agent-sync borrows the same libraries from the Overleaf Workshop extension
+npm install          # installs the two libraries; skip it only if Overleaf Workshop is installed (they are borrowed from it)
 npm link             # optional: makes the `overleaf-agent-sync` command available everywhere
 ```
 
@@ -45,6 +53,7 @@ Without `npm link`, run `node bin/overleaf-agent-sync.js ...` instead of `overle
 `<project>` is the project id or its URL (`https://www.overleaf.com/project/<id>`).
 
 ```bash
+overleaf-agent-sync login                                   # once; opens a browser, saves the session
 overleaf-agent-sync tree    <project> [folder]
 overleaf-agent-sync pull    <project> [folder] <localDir>
 overleaf-agent-sync mkdir   <project> paper paper/figs
@@ -53,7 +62,7 @@ overleaf-agent-sync verify  <project> manifest.json
 overleaf-agent-sync compile <project> out/ [--main paper/main.tex] [--clear]
 ```
 
-Options: `--server <url>` for a self-hosted Overleaf (default `https://www.overleaf.com`), `--vscdb <path>` if the VS Code state database is not found automatically.
+Options: `--server <url>` for a self-hosted Overleaf (default `https://www.overleaf.com`); `--browser <path>` to pick the browser for `login` (otherwise auto-detected, or set `OAS_BROWSER`); `--vscdb <path>` if the extension login is not found automatically.
 
 ### Manifest
 
@@ -80,7 +89,7 @@ overleaf-agent-sync verify <project> manifest.json          # 4. every line shou
 overleaf-agent-sync compile <project> out/                  # 5. check the PDF and log
 ```
 
-Exit codes: `0` success, `1` some file did not match / a push stopped / compile failed, `2` other error, `3` session expired (log in again with Overleaf Workshop).
+Exit codes: `0` success, `1` some file did not match / a push stopped / compile failed, `2` other error, `3` session expired (run `overleaf-agent-sync login` again, or log in again with Overleaf Workshop).
 
 ### Using it from an AI agent
 
@@ -94,6 +103,7 @@ Exit codes: `0` success, `1` some file did not match / a push stopped / compile 
 
 ## How it works
 
+0. `login` launches a Chromium-based browser with a throwaway profile at the Overleaf login page, waits (over the Chrome DevTools Protocol) until you have signed in, then reads only Overleaf's cookies and CSRF token and saves them to `~/.overleaf-agent-sync/session.json`. If that file is absent, the tool falls back to the Overleaf Workshop login below.
 1. Overleaf Workshop stores its login in VS Code's SQLite state database (`globalStorage/state.vscdb`, key `iamhyc.overleaf-workshop`). `overleaf-agent-sync` opens it read-only and takes the session cookie and CSRF token.
 2. A Socket.IO connection (Overleaf's fork of socket.io-client 0.9) joins the project. The server answers with the project tree. Documents are read with `joinDoc` and edited with `applyOtUpdate`, using operational-transformation edits (insert or delete text at a position) computed with diff-match-patch.
 3. Folders, uploads, binary downloads, compiling and the main-document setting use the same HTTP endpoints as the web editor.
