@@ -3,7 +3,6 @@
 //
 //   node build.js --src <en project dir> --out <compile output dir> --main <main.tex>
 //                 --cache <zh-cache.json> --data <paper.json>
-//                 [--notes <notes.json>]
 //                 [--seed-zh <zh project dir>]   (fill the cache from an existing translation)
 //                 [--proposals <proposals.json>] (pending edits, shown for review on the page)
 //
@@ -249,7 +248,6 @@ function main() {
   blocks.forEach(b => { b.id = blockId(b); });
   const aux = R.parseAux(fs.readFileSync(path.join(outDir, 'output.aux'), 'utf8'));
   const cache = readJson(args.cache, {});
-  const notes = readJson(args.notes, {});
 
   // seed the cache from an existing translation of the same project
   if (args['seed-zh']) {
@@ -306,7 +304,6 @@ function main() {
     else { entry.zh = null; pending++; }
     entry.status = zhSrc ? 'translated' : 'pending';
 
-    if (notes[b.id]) entry.note = notes[b.id];
     out.push(entry);
   }
 

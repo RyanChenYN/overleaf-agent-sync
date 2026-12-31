@@ -39,12 +39,10 @@ export function caption(block, lang) {
   return (lang === 'zh' ? (figure ? '图 ' : '表 ') : (figure ? 'Fig. ' : 'Table ')) + block.num;
 }
 
-function textColumn(block, lang, changes, hasProposals) {
-  const { kind, change, num } = block;
+function textColumn(block, lang, hasProposals) {
+  const { kind, num } = block;
   const pending = lang === 'zh' && block.zhProp == null && (block.status === 'pending' || block.zh == null);
   const actual = pending ? 'en' : lang;
-  const modified = changes && change?.type === 'modified';
-  const diff = modified ? change[actual + 'Diff'] : null;
   const proposed = block[actual + 'Prop'];
   const float = !!block.crop;
   const column = element(float ? 'figcaption' : 'div', 'column');
@@ -52,25 +50,16 @@ function textColumn(block, lang, changes, hasProposals) {
   if (pending) column.append(element('span', 'tag', '待翻译'));
   const needsChinese = actual === 'zh' && hasProposals && proposed == null;
   if (needsChinese) column.append(element('span', 'prop-hint', '中文待更新'));
-  if (modified && actual === 'zh' && !diff) column.append(element('span', 'tag', '仅提供英文改动'));
   if (kind === 'abstract') column.append(element('h2', '', actual === 'zh' ? '摘要' : 'Abstract'));
   const text = element(kind === 'heading' ? 'h' + (block.level + 1) : 'div', 'prose');
-  text.innerHTML = proposed ?? (needsChinese ? block.zh : diff ?? block[actual]);
+  text.innerHTML = proposed ?? block[actual];
   if (float) text.prepend(element('strong', 'number', caption(block, actual) + ' '));
   if (kind === 'heading' && num) text.prepend(element('span', 'number', num + ' '));
   column.append(text);
-  // Both sources describe the entire paragraph, relative to different originals.
-  if ((proposed != null || needsChinese) && diff) {
-    const history = element('details', 'past-diff');
-    const body = element('div');
-    body.innerHTML = diff;
-    history.append(element('summary', '', '查看历史改动'), body);
-    column.append(history);
-  }
   return column;
 }
 
-export function renderPaper(data, view, changes) {
+export function renderPaper(data, view) {
   const langs = view === 'both' ? ['en', 'zh'] : [view];
   const title = document.querySelector('h1');
   title.replaceChildren();
@@ -84,7 +73,6 @@ export function renderPaper(data, view, changes) {
   resetFigures('/data/' + data.pdf + '?v=' + encodeURIComponent(data.builtAt));
   const fragment = document.createDocumentFragment();
   const sections = [];
-  const edits = [];
   const ids = new Set();
   const parents = [];
   const locations = new Map();
@@ -105,23 +93,12 @@ export function renderPaper(data, view, changes) {
       sections.push(section);
     }
     locations.set(b.id, { row, sections: parents.slice() });
-    if (b.change) {
-      edits.push({ block: b, id: row.id, section: parents.at(-1) });
-      for (const section of parents) if (section) section.changed = true;
-      if (changes) {
-        if (b.change.type === 'added') {
-          row.classList.add('added');
-          row.append(element('span', 'tag', '新增'));
-        }
-        if (b.note) row.append(element('aside', 'note', b.note));
-      }
-    }
-    const column = lang => textColumn(b, lang, changes, proposedBlocks.has(b.id));
+    const column = lang => textColumn(b, lang, proposedBlocks.has(b.id));
     if (b.crop) {
       const name = langs.map(lang => caption(b, lang)).join(' / ');
       pair.append(makeFigure(b, name, view === 'zh' && b.zh ? b.zh : b.en));
       // The crop already includes the English caption.
-      if ((b.enProp || (changes && b.change?.enDiff)) && view !== 'zh') pair.append(column('en'));
+      if (b.enProp && view !== 'zh') pair.append(column('en'));
       if (view !== 'en') pair.append(column('zh'));
     } else {
       for (const lang of langs) pair.append(column(lang));
@@ -163,5 +140,5 @@ export function renderPaper(data, view, changes) {
       link.setAttribute('href', '#' + parent);
     }
   }
-  return { sections, edits, locations };
+  return { sections, locations };
 }

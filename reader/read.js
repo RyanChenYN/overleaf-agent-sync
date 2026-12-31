@@ -72,7 +72,6 @@ async function run(ctx, opts, api) {
   const build = () => {
     const a = [path.join(here, 'builder', 'build.js'), '--src', w.src, '--out', w.out, '--main', w.mainInFolder,
       '--cache', path.join(w.data, 'zh-cache.json'), '--data', path.join(w.data, 'paper.json'), '--proposals', path.join(w.data, 'proposals.json')];
-    if (fs.existsSync(path.join(w.data, 'notes.json'))) a.push('--notes', path.join(w.data, 'notes.json'));
     node(a);
     node([path.join(here, 'builder', 'figs.mjs'), w.data]);
     const pending = JSON.parse(fs.readFileSync(path.join(w.data, 'pending.json'), 'utf8')).length;
@@ -128,7 +127,7 @@ function watch(ctx, api, w, steps) {
   }
 
   // local files the agent changes; the build rewrites zh-cache.json itself, so compare contents
-  const local = ['zh-cache.json', 'proposals.json', 'notes.json'];
+  const local = ['zh-cache.json', 'proposals.json'];
   const hashes = {};
   const hashOf = f => { try { return crypto.createHash('sha1').update(fs.readFileSync(path.join(w.data, f))).digest('hex'); } catch { return null; } };
   const snapshot = () => { for (const f of local) hashes[f] = hashOf(f); };
