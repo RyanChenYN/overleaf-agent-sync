@@ -21,7 +21,7 @@ Edits go through Overleaf's real-time collaboration channel, exactly as if you t
 | `push`    | Update existing documents with minimal edits, upload new files and images | yes |
 | `compile` | Compile and save `output.pdf`, `output.log`, `output.blg` (and `.aux`, `.bbl`, `.synctex.gz`); `--main` compiles another main file and switches back afterwards | only temporarily, with `--main` |
 | `copy`    | Copy the whole project, e.g. to test on | creates a new project |
-| `read`    | Open a local reading page: English, Chinese or side by side, with review of the agent's proposed edits; `--watch` follows co-authors' edits live, `--zh-pdf` adds a Chinese PDF ([reader/README.md](reader/README.md)) | no; `--zh-pdf` adds the Chinese version's files |
+| `read`    | Open a local reading page: English, Chinese or side by side, with review of the agent's proposed edits; `--watch` follows co-authors' edits live, `--zh-pdf` adds a Chinese PDF ([desk/README.md](desk/README.md)) | no; `--zh-pdf` adds the Chinese version's files |
 
 Safety built in:
 
@@ -42,7 +42,7 @@ Install overleaf-agent-sync following https://github.com/RyanChenYN/overleaf-age
 ## Requirements
 
 - Node.js **22.5 or newer** (uses the built-in `node:sqlite`, `fetch` and `WebSocket`).
-- Git (`npm install` fetches Overleaf's socket.io-client fork from GitHub).
+- Git, only to clone the repository (downloading it as a ZIP from GitHub works as well).
 - A login, by either route:
   - **`overleaf-agent-sync login`** (recommended): needs a Chromium-based browser (Chrome, Edge, Brave or Chromium) installed; or
   - the **Overleaf Workshop** VS Code extension, logged in to your Overleaf account (command palette: `Overleaf: Login`).
@@ -76,9 +76,9 @@ overleaf-agent-sync copy    <project> --name "test copy"
 overleaf-agent-sync read    <project> [--watch] [--zh-pdf]  # reading page at http://localhost:8770
 ```
 
-The reading page (oas Desk) needs a one-time `npm install --prefix reader`; see [reader/README.md](reader/README.md).
+The reading page (oas Desk) needs a one-time `npm install --prefix desk`; see [desk/README.md](desk/README.md).
 
-<p align="center"><img src="assets/reader-demo.svg" width="760" alt="oas Desk: read the paper in English, Chinese or side by side, follow co-authors live, review the agent's edits, and get a Chinese PDF"></p>
+<p align="center"><img src="assets/desk-demo.svg" width="760" alt="oas Desk: read the paper in English, Chinese or side by side, follow co-authors live, review the agent's edits, and get a Chinese PDF"></p>
 
 Options: `--server <url>` for a self-hosted Overleaf (default `https://www.overleaf.com`); `--browser <path>` to pick the browser for `login` (otherwise auto-detected, or set `OAS_BROWSER`); `--vscdb <path>` if the extension login is not found automatically.
 
@@ -124,7 +124,7 @@ Exit codes: `0` success, `1` some file did not match / a push stopped / compile 
 
 ## Related projects
 
-[olcli](https://github.com/aloth/olcli) (full CLI, git remote helper, MCP server), [claudeleaf](https://github.com/lonetis/claudeleaf) (real-time editing SDK, CLI and MCP server), [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) (the VS Code extension this tool relies on).
+[olcli](https://github.com/aloth/olcli) (full CLI, git remote helper, MCP server), [claudeleaf](https://github.com/lonetis/claudeleaf) (real-time editing SDK, CLI and MCP server), [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) (the VS Code extension whose login and libraries this tool can fall back on).
 
 ## License
 

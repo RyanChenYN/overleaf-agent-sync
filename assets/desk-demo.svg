@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
   <title id="title">oas Desk | Read and review your Overleaf paper</title>
-  <desc id="desc">中英对照阅读生成器反演综述，跟随合作者更新。在目录与待审面板定位，从正文接受摘要和引言改动，指导助手精简范围说明，接受第二版并提交，查看中文 PDF。</desc>
+  <desc id="desc">中英对照阅读生成器反演综述，跟随合作者更新。收起和展开目录，在目录与待审面板定位，从正文接受摘要和引言改动，指导助手精简范围说明，接受第二版并提交，查看中文 PDF。</desc>
   <style>
     svg {
       font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -44,419 +44,457 @@
     .sheet { fill: white; }
     .pdfBack { fill: #e7e7e5; }
     .enLabel, .zhLabel, .biLabel { fill: #5e5d59; }
-    /* 40 s. Keep the opening and closing motions at their original speed. */
-    .stage { animation: stage 40s cubic-bezier(.6,0,.24,1) infinite; }
+    /* 41.6 s. Insert 1.6 s after the bilingual switch at 4.43 s. */
+    .stage { animation: stage 41.6s cubic-bezier(.6,0,.24,1) infinite; }
     @keyframes stage {
-      0%, 92.875% { transform: translate(0px,0px); }
-      94.575%, 100% { transform: translate(0px,-542px); }
+      0%, 93.149% { transform: translate(0px,0px); }
+      94.7837%, 100% { transform: translate(0px,-542px); }
     }
-    .rise { animation: rise 40s cubic-bezier(.25,.75,.18,1) infinite; }
+    .rise { animation: rise 41.6s cubic-bezier(.25,.75,.18,1) infinite; }
     @keyframes rise {
-      0%, 2.625% { transform: translate(0px,456px); }
-      4.15% { transform: translate(0px,-4px); }
-      4.75%, 100% { transform: translate(0px,0px); }
+      0%, 2.524% { transform: translate(0px,456px); }
+      3.9904% { transform: translate(0px,-4px); }
+      4.5673%, 100% { transform: translate(0px,0px); }
     }
-    .pages { animation: pages 40s cubic-bezier(.25,.75,.18,1) infinite; }
+    .pages { animation: pages 41.6s cubic-bezier(.25,.75,.18,1) infinite; }
     @keyframes pages {
-      0%, 83.625% { transform: translate(0px,0px); }
-      85.2% { transform: translate(0px,-461px); }
-      85.825%, 100% { transform: translate(0px,-456px); }
+      0%, 84.2548% { transform: translate(0px,0px); }
+      85.7692% { transform: translate(0px,-461px); }
+      86.3702%, 100% { transform: translate(0px,-456px); }
     }
-    .push { animation: push 40s cubic-bezier(.25,.75,.18,1) infinite; }
+    .push { animation: push 41.6s cubic-bezier(.25,.75,.18,1) infinite; }
     @keyframes push {
-      0%, 2.625% { transform: translateY(228px) scale(1.58); opacity: 1; }
-      4.15% { transform: translateY(-2px) scale(0.99); opacity: 1; }
-      4.75%, 95% { transform: translateY(0px) scale(1); opacity: 1; }
-      99.25%, 100% { transform: translateY(228px) scale(1.58); opacity: 1; }
+      0%, 2.524% { transform: translateY(228px) scale(1.58); opacity: 1; }
+      3.9904% { transform: translateY(-2px) scale(0.99); opacity: 1; }
+      4.5673%, 95.1923% { transform: translateY(0px) scale(1); opacity: 1; }
+      99.2788%, 100% { transform: translateY(228px) scale(1.58); opacity: 1; }
     }
-    .opening { animation: opening 40s ease-in-out infinite; }
+    .opening { animation: opening 41.6s ease-in-out infinite; }
     @keyframes opening {
-      0%, 4.45% { opacity: 1; }
-      5.525%, 95% { opacity: 0; }
-      99.25%, 100% { opacity: 1; }
+      0%, 4.2788% { opacity: 1; }
+      5.3125%, 95.1923% { opacity: 0; }
+      99.2788%, 100% { opacity: 1; }
     }
-    .firstLine { animation: firstLine 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .firstLine { animation: firstLine 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes firstLine {
-      0%, 4.45% { transform: translate(0px,0px); }
-      5.575%, 95% { transform: translate(0px,-84px); }
-      99.25%, 100% { transform: translate(0px,0px); }
+      0%, 4.2788% { transform: translate(0px,0px); }
+      5.3606%, 95.1923% { transform: translate(0px,-84px); }
+      99.2788%, 100% { transform: translate(0px,0px); }
     }
 
 
     /* Language, live update and review states. */
-    .english { animation: english 40s step-end infinite; }
+    .english { animation: english 41.6s step-end infinite; }
     @keyframes english {
       0% { opacity: 1; }
-      7% { opacity: 0; }
+      6.7308% { opacity: 0; }
     }
-    .chinese { animation: chinese 40s step-end infinite; }
+    .chinese { animation: chinese 41.6s step-end infinite; }
     @keyframes chinese {
-      0%, 10.25% { opacity: 0; }
-      7% { opacity: 1; }
+      0%, 9.8558% { opacity: 0; }
+      6.7308% { opacity: 1; }
     }
-    .parallel { animation: parallel 40s step-end infinite; }
+    .parallel { animation: parallel 41.6s step-end infinite; }
     @keyframes parallel {
       0% { opacity: 0; }
-      10.25% { opacity: 1; }
+      9.8558% { opacity: 1; }
     }
-    .before { animation: before 40s step-end infinite; }
+    /* Menu clicks at 4.8 and 5.7 s. The divider travels half the outline width. */
+    .menu { animation: menu 41.6s step-end infinite; }
+    .menu rect.hover { opacity: 0; animation: menuHover 41.6s step-end infinite; }
+    .sidebar { fill: currentColor; animation: sidebar 41.6s step-end infinite; }
+    @keyframes menu {
+      0%, 14.5673% { color: #5e5d59; }
+      11.3702% { color: #141413; }
+    }
+    @keyframes menuHover {
+      0%, 14.5673% { opacity: 0; }
+      11.3702% { opacity: 1; }
+    }
+    @keyframes sidebar {
+      0%, 13.7019% { opacity: 1; }
+      11.5384% { opacity: 0; }
+    }
+    .outline, .leftCol, .rightCol, .separator { animation: widen 41.6s ease-in-out infinite; }
+    .outline { --shift: translateX(-179px); } /* Clear the border stroke too. */
+    .leftCol { --shift: translateX(-178px); }
+    .rightCol { --shift: translateX(-89px); }
+    .separator { --shift: scaleX(1.242507); transform-origin: 936px 200px; }
+    @keyframes widen {
+      0%, 11.5384%, 14.4231%, 100% { transform: none; }
+      12.2596%, 13.7019% { transform: var(--shift); }
+    }
+    /* Rewrap once the extra line width is available, keeping glyphs at 16 px. */
+    .narrow { animation: narrow 41.6s step-end infinite; }
+    .wide { animation: wide 41.6s step-end infinite; }
+    @keyframes narrow {
+      0%, 13.8702% { opacity: 1; }
+      12.0913% { opacity: 0; }
+    }
+    @keyframes wide {
+      0%, 13.8702% { opacity: 0; }
+      12.0913% { opacity: 1; }
+    }
+
+    .before { animation: before 41.6s step-end infinite; }
     @keyframes before {
       0% { opacity: 1; }
-      17.375% { opacity: 0; }
+      20.5529% { opacity: 0; }
     }
-    .after { animation: after 40s step-end infinite; }
+    .after { animation: after 41.6s step-end infinite; }
     @keyframes after {
       0% { opacity: 0; }
-      17.375% { opacity: 1; }
+      20.5529% { opacity: 1; }
     }
-    .live { animation: live 40s step-end infinite; }
+    .live { animation: live 41.6s step-end infinite; }
     @keyframes live {
-      0%, 22.075% { opacity: 0; }
-      13.7% { opacity: 1; }
+      0%, 25.0721% { opacity: 0; }
+      17.0192% { opacity: 1; }
     }
-    .currentA { animation: currentA 40s step-end infinite; }
+    .currentA { animation: currentA 41.6s step-end infinite; }
     @keyframes currentA {
-      0%, 22% { opacity: 1; }
-      13.875%, 43.875% { opacity: 0; }
+      0%, 25% { opacity: 1; }
+      17.1875%, 46.0337% { opacity: 0; }
     }
-    .currentI { animation: currentI 40s step-end infinite; }
+    .currentI { animation: currentI 41.6s step-end infinite; }
     @keyframes currentI {
-      0%, 22% { opacity: 0; }
-      13.875%, 43.875% { opacity: 1; }
+      0%, 25% { opacity: 0; }
+      17.1875%, 46.0337% { opacity: 1; }
     }
-    .review { animation: review 40s step-end infinite; }
+    .review { animation: review 41.6s step-end infinite; }
     @keyframes review {
       0% { opacity: 0; }
-      21.625% { opacity: 1; }
+      24.6394% { opacity: 1; }
     }
-    .openEye { animation: openEye 40s step-end infinite; }
+    .openEye { animation: openEye 41.6s step-end infinite; }
     @keyframes openEye {
-      0%, 38.5% { opacity: 1; }
-      35% { opacity: 0; }
+      0%, 40.8654% { opacity: 1; }
+      37.5% { opacity: 0; }
     }
-    .closedEye { animation: closedEye 40s step-end infinite; }
+    .closedEye { animation: closedEye 41.6s step-end infinite; }
     @keyframes closedEye {
-      0%, 38.5% { opacity: 0; }
-      35% { opacity: 1; }
+      0%, 40.8654% { opacity: 0; }
+      37.5% { opacity: 1; }
     }
-    .unmarked { animation: unmarked 40s step-end infinite; }
+    .unmarked { animation: unmarked 41.6s step-end infinite; }
     @keyframes unmarked {
       0% { opacity: 1; }
-      21.625% { opacity: 0; }
+      24.6394% { opacity: 0; }
     }
-    .one { animation: one 40s step-end infinite; }
+    .one { animation: one 41.6s step-end infinite; }
     @keyframes one {
-      0%, 29% { opacity: 0; }
-      21.625% { opacity: 1; }
+      0%, 31.7308% { opacity: 0; }
+      24.6394% { opacity: 1; }
     }
-    .firstAccepted { animation: firstAccepted 40s step-end infinite; }
+    .firstAccepted { animation: firstAccepted 41.6s step-end infinite; }
     @keyframes firstAccepted {
-      0%, 35% { opacity: 0; }
-      29%, 38.5% { opacity: 1; }
+      0%, 37.5% { opacity: 0; }
+      31.7308%, 40.8654% { opacity: 1; }
     }
-    .clean { animation: clean 40s step-end infinite; }
+    .clean { animation: clean 41.6s step-end infinite; }
     @keyframes clean {
-      0%, 38.5% { opacity: 0; }
-      35% { opacity: 1; }
+      0%, 40.8654% { opacity: 0; }
+      37.5% { opacity: 1; }
     }
-    .three { animation: three 40s step-end infinite; }
+    .three { animation: three 41.6s step-end infinite; }
     @keyframes three {
       0% { opacity: 1; }
-      50.625% { opacity: 0; }
+      52.524% { opacity: 0; }
     }
-    .thirdAccepted { animation: thirdAccepted 40s step-end infinite; }
+    .thirdAccepted { animation: thirdAccepted 41.6s step-end infinite; }
     @keyframes thirdAccepted {
       0% { opacity: 0; }
-      50.625% { opacity: 1; }
+      52.524% { opacity: 1; }
     }
-    .firstDraft { animation: firstDraft 40s step-end infinite; }
+    .firstDraft { animation: firstDraft 41.6s step-end infinite; }
     @keyframes firstDraft {
       0% { opacity: 1; }
-      66.125% { opacity: 0; }
+      67.4279% { opacity: 0; }
     }
-    .waiting { animation: waiting 40s step-end infinite; }
+    .waiting { animation: waiting 41.6s step-end infinite; }
     @keyframes waiting {
-      0%, 72.125% { opacity: 0; }
-      66.125% { opacity: 1; }
+      0%, 73.1971% { opacity: 0; }
+      67.4279% { opacity: 1; }
     }
-    .secondDraft { animation: secondDraft 40s step-end infinite; }
+    .secondDraft { animation: secondDraft 41.6s step-end infinite; }
     @keyframes secondDraft {
-      0%, 77.875% { opacity: 0; }
-      72.125% { opacity: 1; }
+      0%, 78.726% { opacity: 0; }
+      73.1971% { opacity: 1; }
     }
-    .lastAccepted { animation: lastAccepted 40s step-end infinite; }
+    .lastAccepted { animation: lastAccepted 41.6s step-end infinite; }
     @keyframes lastAccepted {
       0% { opacity: 0; }
-      77.875% { opacity: 1; }
+      78.726% { opacity: 1; }
     }
-    .panelOpen { animation: panelOpen 40s step-end infinite; }
+    .panelOpen { animation: panelOpen 41.6s step-end infinite; }
     @keyframes panelOpen {
-      0%, 43.375%, 55.875%, 73.125%, 82.375% { opacity: 0; }
-      40.375%, 52.5%, 68.125%, 79.625% { opacity: 1; }
+      0%, 45.5529%, 57.5721%, 74.1587%, 83.0529% { opacity: 0; }
+      42.6683%, 54.3269%, 69.351%, 80.4087% { opacity: 1; }
     }
-    .listA { animation: listA 40s step-end infinite; }
+    .listA { animation: listA 41.6s step-end infinite; }
     @keyframes listA {
-      0%, 43.375% { opacity: 0; }
-      40.375% { opacity: 1; }
+      0%, 45.5529% { opacity: 0; }
+      42.6683% { opacity: 1; }
     }
-    .listB { animation: listB 40s step-end infinite; }
+    .listB { animation: listB 41.6s step-end infinite; }
     @keyframes listB {
-      0%, 55.875% { opacity: 0; }
-      52.5% { opacity: 1; }
+      0%, 57.5721% { opacity: 0; }
+      54.3269% { opacity: 1; }
     }
-    .listC { animation: listC 40s step-end infinite; }
+    .listC { animation: listC 41.6s step-end infinite; }
     @keyframes listC {
-      0%, 72.125% { opacity: 0; }
-      68.125% { opacity: 1; }
+      0%, 73.1971% { opacity: 0; }
+      69.351% { opacity: 1; }
     }
-    .listD { animation: listD 40s step-end infinite; }
+    .listD { animation: listD 41.6s step-end infinite; }
     @keyframes listD {
-      0%, 73.125% { opacity: 0; }
-      72.125% { opacity: 1; }
+      0%, 74.1587% { opacity: 0; }
+      73.1971% { opacity: 1; }
     }
-    .listE { animation: listE 40s step-end infinite; }
+    .listE { animation: listE 41.6s step-end infinite; }
     @keyframes listE {
-      0%, 82.375% { opacity: 0; }
-      79.625% { opacity: 1; }
+      0%, 83.0529% { opacity: 0; }
+      80.4087% { opacity: 1; }
     }
-    .countFour { animation: countFour 40s step-end infinite; }
+    .countFour { animation: countFour 41.6s step-end infinite; }
     @keyframes countFour {
-      0%, 29% { opacity: 0; }
-      21.625% { opacity: 1; }
+      0%, 31.7308% { opacity: 0; }
+      24.6394% { opacity: 1; }
     }
-    .countThree { animation: countThree 40s step-end infinite; }
+    .countThree { animation: countThree 41.6s step-end infinite; }
     @keyframes countThree {
-      0%, 50.625% { opacity: 0; }
-      29% { opacity: 1; }
+      0%, 52.524% { opacity: 0; }
+      31.7308% { opacity: 1; }
     }
-    .countTwo { animation: countTwo 40s step-end infinite; }
+    .countTwo { animation: countTwo 41.6s step-end infinite; }
     @keyframes countTwo {
-      0%, 77.875% { opacity: 0; }
-      50.625% { opacity: 1; }
+      0%, 78.726% { opacity: 0; }
+      52.524% { opacity: 1; }
     }
-    .countOne { animation: countOne 40s step-end infinite; }
+    .countOne { animation: countOne 41.6s step-end infinite; }
     @keyframes countOne {
       0% { opacity: 0; }
-      77.875% { opacity: 1; }
+      78.726% { opacity: 1; }
     }
-    .flashThree { animation: flashThree 40s step-end infinite; }
+    .flashThree { animation: flashThree 41.6s step-end infinite; }
     @keyframes flashThree {
-      0%, 47.7% { opacity: 0; }
-      44.9% { opacity: 1; }
+      0%, 49.7115% { opacity: 0; }
+      47.0192% { opacity: 1; }
     }
-    .flashFour { animation: flashFour 40s step-end infinite; }
+    .flashFour { animation: flashFour 41.6s step-end infinite; }
     @keyframes flashFour {
-      0%, 60.25%, 75.125% { opacity: 0; }
-      57.425%, 73.125% { opacity: 1; }
+      0%, 61.7788%, 76.0817% { opacity: 0; }
+      59.0625%, 74.1587% { opacity: 1; }
     }
-    .popOne { animation: popOne 40s step-end infinite; }
+    .popOne { animation: popOne 41.6s step-end infinite; }
     @keyframes popOne {
-      0%, 29% { opacity: 0; }
-      25.125% { opacity: 1; }
+      0%, 31.7308% { opacity: 0; }
+      28.0048% { opacity: 1; }
     }
-    .undoOne { animation: undoOne 40s step-end infinite; }
+    .undoOne { animation: undoOne 41.6s step-end infinite; }
     @keyframes undoOne {
-      0%, 33.225% { opacity: 0; }
-      30.575% { opacity: 1; }
+      0%, 35.7933% { opacity: 0; }
+      33.2452% { opacity: 1; }
     }
-    .popThree { animation: popThree 40s step-end infinite; }
+    .popThree { animation: popThree 41.6s step-end infinite; }
     @keyframes popThree {
-      0%, 50.625% { opacity: 0; }
-      47.15% { opacity: 1; }
+      0%, 52.524% { opacity: 0; }
+      49.1827% { opacity: 1; }
     }
-    .popFour { animation: popFour 40s step-end infinite; }
+    .popFour { animation: popFour 41.6s step-end infinite; }
     @keyframes popFour {
-      0%, 67.75% { opacity: 0; }
-      59.4% { opacity: 1; }
+      0%, 68.9904% { opacity: 0; }
+      60.9615% { opacity: 1; }
     }
-    .actions { animation: actions 40s step-end infinite; }
+    .actions { animation: actions 41.6s step-end infinite; }
     @keyframes actions {
-      0%, 62.35% { opacity: 0; }
-      59.4% { opacity: 1; }
+      0%, 63.7981% { opacity: 0; }
+      60.9615% { opacity: 1; }
     }
-    .input { animation: input 40s step-end infinite; }
+    .input { animation: input 41.6s step-end infinite; }
     @keyframes input {
-      0%, 66.125% { opacity: 0; }
-      62.35% { opacity: 1; }
+      0%, 67.4279% { opacity: 0; }
+      63.7981% { opacity: 1; }
     }
-    .popRev { animation: popRev 40s step-end infinite; }
+    .popRev { animation: popRev 41.6s step-end infinite; }
     @keyframes popRev {
-      0%, 77.875% { opacity: 0; }
-      74.7% { opacity: 1; }
+      0%, 78.726% { opacity: 0; }
+      75.6731% { opacity: 1; }
     }
-    .processing { animation: processing 40s step-end infinite; }
+    .processing { animation: processing 41.6s step-end infinite; }
     @keyframes processing {
-      0%, 72.125%, 82.3% { opacity: 0; }
-      70.05%, 81.1% { opacity: 1; }
+      0%, 73.1971%, 82.9808% { opacity: 0; }
+      71.2019%, 81.8269% { opacity: 1; }
     }
-    .sent { animation: sent 40s step-end infinite; }
+    .sent { animation: sent 41.6s step-end infinite; }
     @keyframes sent {
-      0%, 82.375% { opacity: 0; }
-      81.1% { opacity: 1; }
+      0%, 83.0529% { opacity: 0; }
+      81.8269% { opacity: 1; }
     }
-    .abHover { animation: abHover 40s step-end infinite; }
+    .abHover { animation: abHover 41.6s step-end infinite; }
     @keyframes abHover {
-      0%, 21.625% { opacity: 0; }
-      20.625% { opacity: 1; }
+      0%, 24.6394% { opacity: 0; }
+      23.6779% { opacity: 1; }
     }
-    .linkThree { animation: linkThree 40s step-end infinite; }
+    .linkThree { animation: linkThree 41.6s step-end infinite; }
     @keyframes linkThree {
-      0%, 43.375% { opacity: 0; }
-      42.35% { opacity: 1; }
+      0%, 45.5529% { opacity: 0; }
+      44.5673% { opacity: 1; }
     }
-    .linkFour { animation: linkFour 40s step-end infinite; }
+    .linkFour { animation: linkFour 41.6s step-end infinite; }
     @keyframes linkFour {
-      0%, 55.875%, 73.125% { opacity: 0; }
-      54.95%, 72.7% { opacity: 1; }
+      0%, 57.5721%, 74.1587% { opacity: 0; }
+      56.6827%, 73.75% { opacity: 1; }
     }
-    .pdfHover { animation: pdfHover 40s step-end infinite; }
+    .pdfHover { animation: pdfHover 41.6s step-end infinite; }
     @keyframes pdfHover {
-      0%, 84% { opacity: 0; }
-      83.3% { opacity: 1; }
+      0%, 84.6154% { opacity: 0; }
+      83.9423% { opacity: 1; }
     }
-    .pointer { animation: pointer 40s step-end infinite; }
+    .pointer { animation: pointer 41.6s step-end infinite; }
     @keyframes pointer {
-      0%, 13.175%, 84% { opacity: 0; }
-      5%, 19.675% { opacity: 1; }
+      0%, 16.5144%, 84.6154% { opacity: 0; }
+      4.8077%, 22.7644% { opacity: 1; }
     }
-    .pendingI { animation: pendingI 40s step-end infinite; }
+    .pendingI { animation: pendingI 41.6s step-end infinite; }
     @keyframes pendingI {
-      0%, 77.875% { opacity: 0; }
-      21.625% { opacity: 1; }
+      0%, 78.726% { opacity: 0; }
+      24.6394% { opacity: 1; }
     }
 
     /* Navigation, clicks, typing and PDF scroll. */
-    .titles { animation: titles 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .titles { animation: titles 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes titles {
-      0%, 4.45% { transform: translateY(0px); }
-      5.575%, 12.875% { transform: translateY(-84px); }
-      14.05%, 20.9% { transform: translateY(-168px); }
-      22.075%, 51.675% { transform: translateY(-252px); }
-      52.85%, 83.625% { transform: translateY(-336px); }
-      85%, 100% { transform: translateY(-420px); }
+      0%, 4.2788% { transform: translateY(0px); }
+      5.3606%, 16.226% { transform: translateY(-84px); }
+      17.3558%, 23.9423% { transform: translateY(-168px); }
+      25.0721%, 53.5337% { transform: translateY(-252px); }
+      54.6635%, 84.2548% { transform: translateY(-336px); }
+      85.5769%, 100% { transform: translateY(-420px); }
     }
-    .choice { animation: choice 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .choice { animation: choice 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes choice {
-      0%, 6.725% { transform: translateX(-158px); }
-      7.425%, 9.975% { transform: translateX(-79px); }
-      10.675%, 100% { transform: translateX(0px); }
+      0%, 6.4663% { transform: translateX(-158px); }
+      7.1394%, 9.5913% { transform: translateX(-79px); }
+      10.2644%, 100% { transform: translateX(0px); }
     }
-    .scroll { animation: scroll 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .scroll { animation: scroll 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes scroll {
-      0%, 13.1% { transform: translateY(0px); }
-      14.925%, 21.625% { transform: translateY(-660px); }
-      23.15%, 43.375% { transform: translateY(-141px); }
-      44.95%, 55.875% { transform: translateY(-925px); }
-      57.575%, 100% { transform: translateY(-2142px); }
+      0%, 16.4423% { transform: translateY(0px); }
+      18.1971%, 24.6394% { transform: translateY(-660px); }
+      26.1058%, 45.5529% { transform: translateY(-141px); }
+      47.0673%, 57.5721% { transform: translateY(-925px); }
+      59.2067%, 100% { transform: translateY(-2142px); }
     }
-    .progress { animation: progress 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .progress { animation: progress 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes progress {
-      0%, 13.1% { transform: scaleX(0.000); }
-      14.925%, 21.625% { transform: scaleX(0.174); }
-      23.15%, 43.375% { transform: scaleX(0.037); }
-      44.95%, 55.875% { transform: scaleX(0.243); }
-      57.575%, 100% { transform: scaleX(0.564); }
+      0%, 16.4423% { transform: scaleX(0.000); }
+      18.1971%, 24.6394% { transform: scaleX(0.174); }
+      26.1058%, 45.5529% { transform: scaleX(0.037); }
+      47.0673%, 57.5721% { transform: scaleX(0.243); }
+      59.2067%, 100% { transform: scaleX(0.564); }
     }
-    .move { animation: move 40s cubic-bezier(.42,0,.24,1) infinite; }
+    .move { animation: move 41.6s cubic-bezier(.42,0,.24,1) infinite; }
     @keyframes move {
-      0%, 5% { transform: translate(380px,104px); }
-      6.6%, 7.825% { transform: translate(474px,28px); }
-      9.85%, 11.075% { transform: translate(553px,28px); }
-      13% { transform: translate(733px,117px); }
-      19.675% { transform: translate(177px,146px); }
-      20.85%, 22.3% { transform: translate(60px,147px); }
-      24.45%, 25.925% { transform: translate(370px,193px); }
-      28.375%, 29.725% { transform: translate(233px,348px); }
-      30.625%, 33.075% { transform: translate(412px,194px); }
-      34.65%, 35.7%, 38.075%, 39.05% { transform: translate(879px,28px); }
-      36.6% { transform: translate(847px,72px); }
-      40.05%, 41%, 52.2%, 53.05%, 67.8%, 68.575%, 79.325%, 79.925% { transform: translate(923px,28px); }
-      42.5%, 44.1%, 55.075%, 56.525% { transform: translate(606px,229px); }
-      46.4%, 47.75% { transform: translate(439px,248px); }
-      50.125%, 51.25% { transform: translate(233px,404px); }
-      58.7%, 60.225% { transform: translate(373px,339px); }
-      61.85%, 62.875% { transform: translate(374px,215px); }
-      63.7%, 64.9% { transform: translate(448px,180px); }
-      65.85%, 66.725%, 77.35%, 78.35% { transform: translate(233px,215px); }
-      69.675%, 70.625%, 80.775%, 81.575% { transform: translate(814px,91px); }
-      71.65% { transform: translate(874px,143px); }
-      72.725%, 73.55% { transform: translate(606px,249px); }
-      74.35%, 75.25% { transform: translate(350px,339px); }
-      82.3% { transform: translate(737px,128px); }
-      83.4%, 84.075%, 100% { transform: translate(79px,423px); }
+      0%, 4.8077% { transform: translate(380px,104px); }
+      6.3462%, 7.524% { transform: translate(474px,28px); }
+      9.4712%, 10.649% { transform: translate(553px,28px); }
+      11.4183%, 14.4952% { transform: translate(40px,31px); }
+      16.3462% { transform: translate(733px,117px); }
+      22.7644% { transform: translate(177px,106px); }
+      23.8942%, 25.2885% { transform: translate(60px,107px); }
+      27.3558%, 28.774% { transform: translate(370px,193px); }
+      31.1298%, 32.4279% { transform: translate(233px,348px); }
+      33.2933%, 35.649% { transform: translate(412px,194px); }
+      37.1635%, 38.1731%, 40.4567%, 41.3942% { transform: translate(879px,28px); }
+      39.0385% { transform: translate(847px,72px); }
+      42.3558%, 43.2692%, 54.0385%, 54.8558%, 69.0385%, 69.7837%, 80.1202%, 80.6971% { transform: translate(923px,28px); }
+      44.7115%, 46.25%, 56.8029%, 58.1971% { transform: translate(606px,229px); }
+      48.4615%, 49.7596% { transform: translate(439px,248px); }
+      52.0433%, 53.125% { transform: translate(233px,404px); }
+      60.2885%, 61.7548% { transform: translate(373px,339px); }
+      63.3173%, 64.3029% { transform: translate(374px,215px); }
+      65.0962%, 66.25% { transform: translate(448px,180px); }
+      67.1635%, 68.0048%, 78.2212%, 79.1827% { transform: translate(233px,215px); }
+      70.8413%, 71.7548%, 81.5144%, 82.2837% { transform: translate(814px,91px); }
+      72.7404% { transform: translate(874px,143px); }
+      73.774%, 74.5673% { transform: translate(606px,249px); }
+      75.3365%, 76.2019% { transform: translate(350px,339px); }
+      82.9808% { transform: translate(737px,128px); }
+      84.0385%, 84.6875%, 100% { transform: translate(79px,423px); }
     }
-    .ring { animation: ring 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .ring { animation: ring 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes ring {
       0%, 100% { opacity: 0; }
-      6.875%, 10.125%, 21.5%, 25%, 28.875%, 34.875%, 38.375%, 40.25%, 43.25%, 47.025%, 50.5%, 52.375%, 55.75%, 59.275%, 62.225%, 66%, 68%, 69.925%, 73%, 74.575%, 77.75%, 79.5%, 80.975%, 83.5% { transform: scale(.3); opacity: 0; }
-      7.1%, 10.35%, 21.725%, 25.225%, 29.1%, 35.1%, 38.6%, 40.475%, 43.475%, 47.25%, 50.725%, 52.6%, 55.975%, 59.5%, 62.45%, 66.225%, 68.225%, 70.15%, 73.225%, 74.8%, 77.975%, 79.725%, 81.2%, 83.725% { transform: scale(.6); opacity: .9; }
-      7.7%, 10.95%, 22.325%, 25.825%, 29.7%, 35.7%, 39.2%, 41.075%, 44.075%, 47.85%, 51.325%, 53.2%, 56.575%, 60.1%, 63.05%, 66.825%, 68.825%, 70.75%, 73.825%, 75.4%, 78.575%, 80.325%, 81.8%, 84.325% { transform: scale(1.15); opacity: 0; }
+      6.6106%, 9.7356%, 11.4183%, 13.5817%, 24.5192%, 27.8846%, 31.6106%, 37.3798%, 40.7452%, 42.5481%, 45.4327%, 49.0625%, 52.4038%, 54.2067%, 57.4519%, 60.8413%, 63.6779%, 67.3077%, 69.2308%, 71.0817%, 74.0385%, 75.5529%, 78.6058%, 80.2885%, 81.7067%, 84.1346% { transform: scale(.3); opacity: 0; }
+      6.8269%, 9.9519%, 11.6346%, 13.7981%, 24.7356%, 28.101%, 31.8269%, 37.5962%, 40.9615%, 42.7644%, 45.649%, 49.2788%, 52.6202%, 54.4231%, 57.6683%, 61.0577%, 63.8942%, 67.524%, 69.4471%, 71.2981%, 74.2548%, 75.7692%, 78.8221%, 80.5048%, 81.9231%, 84.351% { transform: scale(.6); opacity: .9; }
+      7.4038%, 10.5288%, 12.2115%, 14.375%, 25.3125%, 28.6779%, 32.4038%, 38.1731%, 41.5385%, 43.3413%, 46.226%, 49.8558%, 53.1971%, 55%, 58.2452%, 61.6346%, 64.4712%, 68.101%, 70.024%, 71.875%, 74.8317%, 76.3462%, 79.399%, 81.0817%, 82.5%, 84.9279% { transform: scale(1.15); opacity: 0; }
     }
-    .typeLine { animation: typeLine 40s steps(5) infinite; }
+    .typeLine { animation: typeLine 41.6s steps(5) infinite; }
     @keyframes typeLine {
-      0%, 62.8% { transform: scaleX(0); }
-      64.675%, 100% { transform: scaleX(1); }
+      0%, 64.2308% { transform: scaleX(0); }
+      66.0337%, 100% { transform: scaleX(1); }
     }
-    .caret { animation: caret 40s steps(5) infinite; }
+    .caret { animation: caret 41.6s steps(5) infinite; }
     @keyframes caret {
-      0%, 62.8% { transform: translateX(0px); }
-      64.675%, 100% { transform: translateX(75px); }
+      0%, 64.2308% { transform: translateX(0px); }
+      66.0337%, 100% { transform: translateX(75px); }
     }
-    .pdfScroll { animation: pdfScroll 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .pdfScroll { animation: pdfScroll 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes pdfScroll {
-      0%, 88.225% { transform: translateY(0px); }
-      90.075%, 100% { transform: translateY(-398px); }
+      0%, 88.6779% { transform: translateY(0px); }
+      90.4567%, 100% { transform: translateY(-398px); }
     }
-    .enLabel { animation: enLabel 40s step-end infinite; }
+    .enLabel { animation: enLabel 41.6s step-end infinite; }
     @keyframes enLabel {
       0% { fill: #141413; }
-      7% { fill: #5e5d59; }
+      6.7308% { fill: #5e5d59; }
     }
-    .zhLabel { animation: zhLabel 40s step-end infinite; }
+    .zhLabel { animation: zhLabel 41.6s step-end infinite; }
     @keyframes zhLabel {
-      0%, 10.25% { fill: #5e5d59; }
-      7% { fill: #141413; }
+      0%, 9.8558% { fill: #5e5d59; }
+      6.7308% { fill: #141413; }
     }
-    .biLabel { animation: biLabel 40s step-end infinite; }
+    .biLabel { animation: biLabel 41.6s step-end infinite; }
     @keyframes biLabel {
       0%, 100% { fill: #5e5d59; }
-      10.25% { fill: #141413; }
+      9.8558% { fill: #141413; }
     }
     /* Closing card. */
-    .mark { animation: mark 40s cubic-bezier(.25,.75,.18,1) infinite; }
+    .mark { animation: mark 41.6s cubic-bezier(.25,.75,.18,1) infinite; }
     @keyframes mark {
-      0%, 93.825% { transform: translateY(0px) scale(0.7); opacity: 0; }
-      94.8%, 100% { transform: translateY(0px) scale(1); opacity: 1; }
+      0%, 94.0625% { transform: translateY(0px) scale(0.7); opacity: 0; }
+      95%, 100% { transform: translateY(0px) scale(1); opacity: 1; }
     }
-    .wink { animation: wink 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .wink { animation: wink 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes wink {
-      0%, 96.625%, 97.45%, 100% { transform: scaleY(1); }
-      96.95%, 97.075% { transform: scaleY(0.15); }
+      0%, 96.7548%, 97.5481%, 100% { transform: scaleY(1); }
+      97.0673%, 97.1875% { transform: scaleY(0.15); }
     }
-    .wordmark { animation: wordmark 40s cubic-bezier(.25,.75,.18,1) infinite; }
+    .wordmark { animation: wordmark 41.6s cubic-bezier(.25,.75,.18,1) infinite; }
     @keyframes wordmark {
-      0%, 94.125% { transform: translateY(14px) scale(0.93); opacity: 0; }
-      95.075%, 100% { transform: translateY(0px) scale(1); opacity: 1; }
+      0%, 94.351% { transform: translateY(14px) scale(0.93); opacity: 0; }
+      95.2644%, 100% { transform: translateY(0px) scale(1); opacity: 1; }
     }
-    .underline { animation: underline 40s cubic-bezier(.36,0,.2,1) infinite; }
+    .underline { animation: underline 41.6s cubic-bezier(.36,0,.2,1) infinite; }
     @keyframes underline {
-      0%, 94.6% { transform: scaleX(0); }
-      95.6%, 100% { transform: scaleX(1); }
+      0%, 94.8077% { transform: scaleX(0); }
+      95.7692%, 100% { transform: scaleX(1); }
     }
-    .command { animation: command 40s cubic-bezier(.25,.75,.18,1) infinite; }
+    .command { animation: command 41.6s cubic-bezier(.25,.75,.18,1) infinite; }
     @keyframes command {
-      0%, 94.925% { transform: translateY(9px) scale(1); opacity: 0; }
-      95.875%, 100% { transform: translateY(0px) scale(1); opacity: 1; }
+      0%, 95.1202% { transform: translateY(9px) scale(1); opacity: 0; }
+      96.0337%, 100% { transform: translateY(0px) scale(1); opacity: 1; }
     }
-    .outro { animation: outro 40s ease-in-out infinite; }
+    .outro { animation: outro 41.6s ease-in-out infinite; }
     @keyframes outro {
-      0%, 98.825% { opacity: 1; }
-      99.45%, 100% { opacity: 0; }
+      0%, 98.8702% { opacity: 1; }
+      99.4712%, 100% { opacity: 0; }
     }
-    .introFade { animation: introFade 40s ease-in-out infinite; }
+    .introFade { animation: introFade 41.6s ease-in-out infinite; }
     @keyframes introFade {
-      0%, 5.6% { opacity: 1; }
-      6.25%, 99.45% { opacity: 0; }
+      0%, 5.3846% { opacity: 1; }
+      6.0096%, 99.4712% { opacity: 0; }
       100% { opacity: 1; }
     }
   </style>
@@ -573,9 +611,10 @@
             <text x="202" y="390">到由多个组成部分构成的样本。最后，通过统一视角连接早期发展与前沿进展，本综述为生成器反演</text>
             <text x="202" y="420">领域提供了前瞻性的 insights 与开放问题。</text>
             </g>
-            <path d="M202 200H936" class="rule"/>
+            <path d="M202 200H936" class="rule separator"/>
             <!-- Bilingual paper and proposal states -->
             <g class="parallel">
+            <g class="leftCol">
             <use href="#enTitle"/>
             <text x="202" y="163" class="soft subtitle" font-size="18" letter-spacing=".5">跨范式与跨模态的生成器反演：统一的原像视角</text>
             <g transform="translate(202 188)" class="ui meta">
@@ -583,38 +622,69 @@
             <text x="25" y="0" class="before">更新于 2026/06/12 17:03</text>
             <text x="25" y="0" class="after">更新于 2026/06/12 17:04</text>
             </g>
-            <path class="rule" d="M569 223V705M202 719H936M569 746V3100"/>
-            <text x="202" y="234" class="bold" font-size="22">Abstract</text>
-            <text x="586" y="234" class="bold" font-size="22">摘要</text>
+            </g>
+            <path class="rule rightCol" d="M569 223V705M202 719H936M569 746V3100"/>
+            <text x="202" y="234" class="bold leftCol" font-size="22">Abstract</text>
+            <text x="586" y="234" class="bold rightCol" font-size="22">摘要</text>
             <g class="unmarked">
-            <text x="202" y="266">Generator inversion recovers the inputs or</text>
-            <text x="202" y="290">parameters under which a pretrained generator</text>
-            <text x="202" y="314">reproduces a real image, video, audio clip, or 3D</text>
-            <text x="202" y="338">asset, enabling editing. Existing surveys treat</text>
-            <text x="202" y="362">model families and modalities separately. This</text>
-            <text x="202" y="386">survey casts inversion for adversarial, diffusion,</text>
-            <text x="202" y="410">flow matching, and discrete-token generators as</text>
-            <text x="202" y="434">one pre-image problem, organizes methods</text>
-            <text x="202" y="458">along two design axes, what is inverted and how</text>
-            <text x="202" y="482">it is solved, and explains paradigm differences by</text>
-            <text x="202" y="506">the pre-image geometry. It further extends the</text>
-            <text x="202" y="530">problem to multi-component samples. Finally,</text>
-            <text x="202" y="554">by connecting early developments with recent</text>
-            <text x="202" y="578">advances through this unified view, it offers</text>
-            <text x="202" y="602">forward-looking insights and open problems for</text>
-            <text x="202" y="626">generator inversion.</text>
-            <text x="586" y="266">生成器反演（generator inversion）旨在恢复一</text>
-            <text x="586" y="290">组输入或参数，使预训练生成器在其下复现一个</text>
-            <text x="586" y="314">真实的图像、视频、音频片段或 3D 资产，从而</text>
-            <text x="586" y="338">支持编辑。已有综述把不同的模型族和模态分开</text>
-            <text x="586" y="362">讨论。本综述把对抗式、扩散、流匹配与离散</text>
-            <text x="586" y="386">token 生成器的反演写成同一个求原像问题，沿</text>
-            <text x="586" y="410">两条设计轴（反演什么与怎么求）组织方法，并</text>
-            <text x="586" y="434">用原像的几何解释各范式之间的差异。本综述进</text>
-            <text x="586" y="458">一步把这一问题推广到由多个组成部分构成的样</text>
-            <text x="586" y="482">本。最后，通过统一视角连接早期发展与前沿进</text>
-            <text x="586" y="506">展，本综述为生成器反演领域提供了前瞻性的</text>
-            <text x="586" y="530">insights 与开放问题。</text>
+            <g class="leftCol">
+              <g class="narrow">
+                <text x="202" y="266">Generator inversion recovers the inputs or</text>
+                <text x="202" y="290">parameters under which a pretrained generator</text>
+                <text x="202" y="314">reproduces a real image, video, audio clip, or 3D</text>
+                <text x="202" y="338">asset, enabling editing. Existing surveys treat</text>
+                <text x="202" y="362">model families and modalities separately. This</text>
+                <text x="202" y="386">survey casts inversion for adversarial, diffusion,</text>
+                <text x="202" y="410">flow matching, and discrete-token generators as</text>
+                <text x="202" y="434">one pre-image problem, organizes methods</text>
+                <text x="202" y="458">along two design axes, what is inverted and how</text>
+                <text x="202" y="482">it is solved, and explains paradigm differences by</text>
+                <text x="202" y="506">the pre-image geometry. It further extends the</text>
+                <text x="202" y="530">problem to multi-component samples. Finally,</text>
+                <text x="202" y="554">by connecting early developments with recent</text>
+                <text x="202" y="578">advances through this unified view, it offers</text>
+                <text x="202" y="602">forward-looking insights and open problems for</text>
+                <text x="202" y="626">generator inversion.</text>
+              </g>
+              <g class="wide">
+                <text x="202" y="266">Generator inversion recovers the inputs or parameters</text>
+                <text x="202" y="290">under which a pretrained generator reproduces a real</text>
+                <text x="202" y="314">image, video, audio clip, or 3D asset, enabling editing.</text>
+                <text x="202" y="338">Existing surveys treat model families and modalities</text>
+                <text x="202" y="362">separately. This survey casts inversion for adversarial,</text>
+                <text x="202" y="386">diffusion, flow matching, and discrete-token generators</text>
+                <text x="202" y="410">as one pre-image problem, organizes methods along two</text>
+                <text x="202" y="434">design axes, what is inverted and how it is solved, and</text>
+                <text x="202" y="458">explains paradigm differences by the pre-image geometry.</text>
+              </g>
+            </g>
+            <g class="rightCol">
+              <g class="narrow">
+                <text x="586" y="266">生成器反演（generator inversion）旨在恢复一</text>
+                <text x="586" y="290">组输入或参数，使预训练生成器在其下复现一个</text>
+                <text x="586" y="314">真实的图像、视频、音频片段或 3D 资产，从而</text>
+                <text x="586" y="338">支持编辑。已有综述把不同的模型族和模态分开</text>
+                <text x="586" y="362">讨论。本综述把对抗式、扩散、流匹配与离散</text>
+                <text x="586" y="386">token 生成器的反演写成同一个求原像问题，沿</text>
+                <text x="586" y="410">两条设计轴（反演什么与怎么求）组织方法，并</text>
+                <text x="586" y="434">用原像的几何解释各范式之间的差异。本综述进</text>
+                <text x="586" y="458">一步把这一问题推广到由多个组成部分构成的样</text>
+                <text x="586" y="482">本。最后，通过统一视角连接早期发展与前沿进</text>
+                <text x="586" y="506">展，本综述为生成器反演领域提供了前瞻性的</text>
+                <text x="586" y="530">insights 与开放问题。</text>
+              </g>
+              <g class="wide">
+                <text x="586" y="266">生成器反演（generator inversion）旨在恢复一组输入或</text>
+                <text x="586" y="290">参数，使预训练生成器在其下复现一个真实的图像、视频、</text>
+                <text x="586" y="314">音频片段或 3D 资产，从而支持编辑。已有综述把不同的</text>
+                <text x="586" y="338">模型族和模态分开讨论。本综述把对抗式、扩散、流匹配</text>
+                <text x="586" y="362">与离散 token 生成器的反演写成同一个求原像问题，沿两</text>
+                <text x="586" y="386">条设计轴（反演什么与怎么求）组织方法，并用原像的几</text>
+                <text x="586" y="410">何解释各范式之间的差异。本综述进一步把这一问题推广</text>
+                <text x="586" y="434">到由多个组成部分构成的样本。最后，通过统一视角连接</text>
+                <text x="586" y="458">早期发展与前沿进展，本综述为生成器反演领域提供了</text>
+              </g>
+            </g>
             </g>
             <g class="one">
             <rect x="200" y="296" width="336" height="23" rx="4" class="hover"/>
@@ -1046,39 +1116,37 @@
               </g>
             </g>
             <!-- Outline and PDF links -->
-            <g class="ui">
+            <g class="ui outline">
               <rect x="0" y="56" width="178" height="400" class="panel"/>
               <path d="M178 56V456M14 351H164" class="rule"/>
-              <path class="icon" d="M29 82h14M29 88h14M29 94h14M24 82h.5M24 88h.5M24 94h.5M143 85l5-5 5 5M143 91l5 5 5-5"/>
-              <text x="54" y="93" class="bold" font-size="15">目录</text>
-              <rect x="12" y="116" width="154" height="56" rx="6" class="hover abHover"/>
+              <rect x="12" y="76" width="154" height="56" rx="6" class="hover abHover"/>
               <g class="soft currentI">
-            <text x="25" y="138">摘要</text>
-            <text x="25" y="158" class="soft" font-size="13">Abstract</text>
+            <text x="25" y="98">摘要</text>
+            <text x="25" y="118" class="soft" font-size="13">Abstract</text>
               </g>
               <g class="currentA">
-            <rect x="12" y="124" width="3" height="37" rx="1.5" class="primary"/>
+            <rect x="12" y="84" width="3" height="37" rx="1.5" class="primary"/>
             <g class="bold">
-            <text x="25" y="138">摘要</text>
-            <text x="25" y="158" class="soft" font-size="13">Abstract</text>
+            <text x="25" y="98">摘要</text>
+            <text x="25" y="118" class="soft" font-size="13">Abstract</text>
             </g>
               </g>
-              <circle cx="151" cy="141" r="3.2" fill="#b7791f" class="review"/>
+              <circle cx="151" cy="101" r="3.2" fill="#b7791f" class="review"/>
               <g class="soft currentA">
-            <text x="25" y="203">1　引言</text>
-            <text x="48" y="223" class="soft" font-size="13">Introduction</text>
+            <text x="25" y="163">1　引言</text>
+            <text x="48" y="183" class="soft" font-size="13">Introduction</text>
               </g>
               <g class="currentI">
-            <rect x="12" y="189" width="3" height="37" rx="1.5" class="primary"/>
+            <rect x="12" y="149" width="3" height="37" rx="1.5" class="primary"/>
             <g class="bold">
-            <text x="25" y="203">1　引言</text>
-            <text x="48" y="223" class="soft" font-size="13">Introduction</text>
+            <text x="25" y="163">1　引言</text>
+            <text x="48" y="183" class="soft" font-size="13">Introduction</text>
             </g>
               </g>
-              <circle cx="151" cy="206" r="3.2" fill="#b7791f" class="pendingI"/>
+              <circle cx="151" cy="166" r="3.2" fill="#b7791f" class="pendingI"/>
               <g class="soft">
-            <text x="25" y="268">参考文献</text>
-            <text x="25" y="288" class="soft" font-size="13">References</text>
+            <text x="25" y="228">参考文献</text>
+            <text x="25" y="248" class="soft" font-size="13">References</text>
               </g>
               <rect x="10" y="403" width="158" height="39" rx="7" class="hover pdfHover"/>
               <g transform="translate(22 367)">
@@ -1101,8 +1169,16 @@
               <rect x="0" y="0" width="960" height="56" class="paper"/>
               <path class="rule" d="M0 55.5H960"/>
               <rect x="0" y="55" width="960" height="2" class="primary progress"/>
-              <text x="22" y="35" class="primary bold" font-family="Arial" font-size="23" letter-spacing="-1">oas</text>
-              <text x="65" y="34" font-size="16">Desk</text>
+              <g class="menu" transform="translate(20 12)">
+                <rect class="hover" width="32" height="32" rx="10"/>
+                <g transform="translate(7 7) scale(.75)" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/>
+                  <rect class="sidebar" x="3" y="4" width="6" height="16" rx="1" stroke="none" fill-opacity=".25"/>
+                  <path d="M9 4v16"/>
+                </g>
+              </g>
+              <text x="62" y="35" class="primary bold" font-family="Arial" font-size="23" letter-spacing="-1">oas</text>
+              <text x="105" y="34" font-size="16">Desk</text>
               <rect x="353" y="9" width="254" height="38" rx="19" class="frame"/>
               <g transform="translate(511 12)">
             <rect x="0" y="0" width="92" height="32" rx="16" class="hover choice"/>

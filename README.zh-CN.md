@@ -21,7 +21,7 @@
 | `push`    | 以最小改动更新已有文档，上传新文件和图片 | 是 |
 | `compile` | 编译并保存 `output.pdf`、`output.log`、`output.blg`（以及 `.aux`、`.bbl`、`.synctex.gz`）；加 `--main` 可编译另一个主文件，编完自动切回 | 仅在用 `--main` 时临时改动 |
 | `copy`    | 复制整个项目，例如用来做测试 | 新建一个项目 |
-| `read`    | 打开本地阅读页：英文、中文或中英对照，并逐条审阅助手提出的改动；`--watch` 实时跟随合作者的修改，`--zh-pdf` 另外生成中文 PDF（见 [reader/README.md](reader/README.md)） | 否；`--zh-pdf` 会加入中文版的文件 |
+| `read`    | 打开本地阅读页：英文、中文或中英对照，并逐条审阅助手提出的改动；`--watch` 实时跟随合作者的修改，`--zh-pdf` 另外生成中文 PDF（见 [desk/README.md](desk/README.md)） | 否；`--zh-pdf` 会加入中文版的文件 |
 
 内置的安全措施：
 
@@ -42,7 +42,7 @@
 ## 环境要求
 
 - Node.js **22.5 或更新版本**（用到内置的 `node:sqlite`、`fetch` 和 `WebSocket`）。
-- Git（`npm install` 要从 GitHub 下载 Overleaf 维护的 socket.io-client 分支）。
+- Git：只在用 `git clone` 下载代码时需要（也可以在 GitHub 页面下载 ZIP 压缩包）。
 - 登录，二选一：
   - **`overleaf-agent-sync login`**（推荐）：需要本机装有 Chromium 内核的浏览器（Chrome、Edge、Brave 或 Chromium）；或
   - VS Code（或 Insiders、VSCodium、Cursor）里装好 **Overleaf Workshop** 插件并登录 Overleaf 账号（命令面板运行 `Overleaf: Login`）。
@@ -78,9 +78,9 @@ overleaf-agent-sync copy    <project> --name "test copy"
 overleaf-agent-sync read    <project> [--watch] [--zh-pdf]  # 阅读页：http://localhost:8770
 ```
 
-阅读页（oas Desk）需要先运行一次 `npm install --prefix reader`，详见 [reader/README.md](reader/README.md)。
+阅读页（oas Desk）需要先运行一次 `npm install --prefix desk`，详见 [desk/README.md](desk/README.md)。
 
-<p align="center"><img src="assets/reader-demo.svg" width="760" alt="oas Desk：英文、中文或中英对照阅读，实时跟随合作者修改，审阅助手的改动，生成中文 PDF"></p>
+<p align="center"><img src="assets/desk-demo.svg" width="760" alt="oas Desk：英文、中文或中英对照阅读，实时跟随合作者修改，审阅助手的改动，生成中文 PDF"></p>
 
 选项：`--server <url>` 用于自建的 Overleaf（默认 `https://www.overleaf.com`）；`--browser <path>` 指定 `login` 用哪个浏览器（否则自动查找，也可用环境变量 `OAS_BROWSER`）；`--vscdb <path>` 用于自动找不到插件登录的情况。
 
@@ -126,7 +126,7 @@ overleaf-agent-sync compile <project> out/                  # 5. 检查 PDF 和�
 
 ## 相关项目
 
-[olcli](https://github.com/aloth/olcli)（功能完整的命令行工具，支持 git 远程和 MCP 服务器）、[claudeleaf](https://github.com/lonetis/claudeleaf)（实时编辑的 SDK、命令行和 MCP 服务器）、[Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop)（本工具依赖的 VS Code 插件）。
+[olcli](https://github.com/aloth/olcli)（功能完整的命令行工具，支持 git 远程和 MCP 服务器）、[claudeleaf](https://github.com/lonetis/claudeleaf)（实时编辑的 SDK、命令行和 MCP 服务器）、[Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop)（VS Code 插件，本工具在缺少登录或代码库时可以借用它的）。
 
 ## 许可证
 

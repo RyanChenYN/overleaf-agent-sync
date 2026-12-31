@@ -5,7 +5,7 @@ const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
 const toc = $('#toc');
 const preview = $('#preview');
-const fold = $('#fold');
+const menu = $('#menu');
 const mobile = matchMedia('(max-width: 1000px)');
 let data, sections = [], active, view = 'both';
 try {
@@ -13,31 +13,35 @@ try {
   if (['en', 'zh', 'both'].includes(saved)) view = saved;
 } catch { /* Local storage may be disabled. */ }
 
-function menu(open) {
-  root.classList.toggle('drawer', open);
-  $('#menu').setAttribute('aria-expanded', open);
-  $('#shade').hidden = !open;
-  if (open) toc.querySelector('[aria-current]')?.focus();
+function syncMenu(drawerOpen = false) {
+  const expanded = mobile.matches ? drawerOpen : !root.classList.contains('outline-collapsed');
+  root.classList.toggle('drawer', drawerOpen);
+  $('#shade').hidden = !drawerOpen;
+  $('#outline').inert = !expanded;
+  menu.setAttribute('aria-expanded', expanded);
+  menu.title = expanded ? '收起目录' : '展开目录';
+  if (drawerOpen) toc.querySelector('[aria-current]')?.focus();
 }
-$('#menu').onclick = () => menu(!root.classList.contains('drawer'));
-$('#close-menu').onclick = $('#shade').onclick = () => menu(false);
-mobile.onchange = () => menu(false);
+menu.onclick = () => {
+  if (mobile.matches) return syncMenu(!root.classList.contains('drawer'));
+  root.classList.add('animate-outline');
+  const collapsed = root.classList.toggle('outline-collapsed');
+  try { localStorage.setItem('reader.outlineCollapsed', String(collapsed)); } catch {}
+  syncMenu();
+};
+function closeDrawer() {
+  if (root.classList.contains('drawer')) syncMenu();
+}
+$('#close-menu').onclick = $('#shade').onclick = closeDrawer;
+// Keep the paper aligned with the sidebar when resizing across the breakpoint.
+addEventListener('resize', () => root.classList.remove('animate-outline'));
+mobile.onchange = () => syncMenu();
+syncMenu();
 
 function setBranch(branch, expanded) {
   branch.hidden = !expanded;
   branch.previousElementSibling.querySelector('button').setAttribute('aria-expanded', expanded);
 }
-function foldState() {
-  const expanded = !!toc.querySelector('.branch') && !toc.querySelector('.branch[hidden]');
-  fold.title = expanded ? '折叠全部' : '展开全部';
-  fold.setAttribute('aria-label', fold.title);
-  fold.setAttribute('aria-expanded', expanded);
-}
-fold.onclick = () => {
-  const expand = fold.getAttribute('aria-expanded') !== 'true';
-  for (const branch of toc.querySelectorAll('.branch')) setBranch(branch, expand);
-  foldState();
-};
 
 function outline() {
   const expanded = new Set(Array.from(toc.querySelectorAll('[aria-expanded=true]'), btn => btn.previousSibling.hash));
@@ -53,10 +57,7 @@ function outline() {
       const branch = element('div', 'branch');
       parent.append(branch);
       levels.push(branch);
-      btn.onclick = () => {
-        setBranch(branch, branch.hidden);
-        foldState();
-      };
+      btn.onclick = () => setBranch(branch, branch.hidden);
       setBranch(branch, expanded.has(row.firstChild.hash));
     }
     levels.length = s.level;
@@ -78,7 +79,6 @@ function outline() {
     s.link = link;
   }
   math(toc, data.macros);
-  foldState();
 }
 
 function updatePosition() {
@@ -95,7 +95,6 @@ function updatePosition() {
     setBranch(branch, true);
     branch = branch.parentElement.closest('.branch');
   }
-  foldState();
   const rect = active.link.getBoundingClientRect();
   const panel = toc.getBoundingClientRect();
   if (rect.bottom > panel.bottom || rect.top < panel.top) toc.scrollTop += rect.top - panel.top - panel.height / 3;
@@ -211,13 +210,13 @@ document.addEventListener('click', e => {
   if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   const hash = link.hash;
-  menu(false);
+  closeDrawer();
   if (location.hash !== hash) history.pushState(null, '', hash);
   jump(hash);
 });
 addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    menu(false);
+    closeDrawer();
     hidePreview();
   }
 });

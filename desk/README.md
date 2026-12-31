@@ -1,13 +1,13 @@
 # oas Desk
 
-<p align="center"><img src="../assets/reader-demo.svg" width="760" alt="oas Desk demo"></p>
+<p align="center"><img src="../assets/desk-demo.svg" width="760" alt="oas Desk demo"></p>
 
 `overleaf-agent-sync read <project>` opens oas Desk, a local web page where an Overleaf paper can be read in English, Chinese, or both side by side, and where edits proposed by an AI agent are reviewed one by one before they go back to Overleaf. No local TeX is needed: the page uses Overleaf's own compile output for numbers, citations and figures.
 
 ## Install and run
 
 ```bash
-npm install --prefix <overleaf-agent-sync>/reader      # once: KaTeX, pdf.js, a canvas for figure crops
+npm install --prefix <overleaf-agent-sync>/desk      # once: KaTeX, pdf.js, a canvas for figure crops
 overleaf-agent-sync read <project> [--main paper/main.tex] [--port 8770] [--watch] [--zh-pdf]
 ```
 
@@ -35,12 +35,12 @@ Overleaf's compile time limit follows the project owner's plan (on the free plan
 The page shows a block in Chinese once its translation is in `data/zh-cache.json`; blocks without one are listed in `data/pending.json`. Translations are keyed by a hash of the English block, so unchanged blocks keep their translation across edits and only changed blocks come back as pending.
 
 ```bash
-node reader/builder/translate.js list <data>                 # next blocks to translate (id, file, English LaTeX)
-node reader/builder/translate.js put  <data> translations.json # { "<id>": "<Chinese LaTeX>", ... }
+node desk/builder/translate.js list <data>                 # next blocks to translate (id, file, English LaTeX)
+node desk/builder/translate.js put  <data> translations.json # { "<id>": "<Chinese LaTeX>", ... }
 overleaf-agent-sync read <project> --build-only               # show them (not needed with --watch)
 ```
 
-With `--watch` running, `node reader/builder/translate.js wait <data>` in the background returns as soon as an edit leaves something to translate.
+With `--watch` running, `node desk/builder/translate.js wait <data>` in the background returns as soon as an edit leaves something to translate.
 
 Keep LaTeX commands, math, `\cite`, `\ref` and `\label` exactly as in the English; translate the prose only. The id `__title` is the paper title.
 
@@ -50,7 +50,7 @@ The agent proposes edits; the user decides on the page; only accepted edits are 
 
 On the page, each proposal is marked in the text with a fixed number (#1, #2, ...). Hovering shows the agent's note and the actions: 接受 (accept), 拒绝 (reject) and 指导 (an instruction for the agent, e.g. "shorter" or "do the same in Section 3"). A decision can be undone (撤回) until it is written back. While an instruction waits for the agent, the proposal shows only 指导 and the instruction's own 撤回 (withdraw); 接受 and 拒绝 come back with the agent's next version. When done, the user clicks 提交给助手 (submit).
 
-Agent side, with `R=reader/builder` and `D=<work dir>/data`:
+Agent side, with `R=desk/builder` and `D=<work dir>/data`:
 
 1. **Propose.** Write `new.json`, a list of
    `{"file": "sections/intro.tex", "old": "...", "new": "...", "zhOld": "...", "zhNew": "...", "reason": "why, for the user"}`.

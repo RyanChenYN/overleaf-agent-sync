@@ -32,7 +32,7 @@ description: Read, edit, upload and compile files of an Overleaf project with th
 
 ## Reading page and edit review
 
-When the user wants to read the paper in Chinese or review your edits on a page, use `overleaf-agent-sync read <project>` (one-time `npm install --prefix <overleaf-agent-sync>/reader`; ask before installing). Follow [reader/README.md](reader/README.md): translate pending blocks with `translate.js`, propose edits with `review.js add`, wait for the user's submit with `review.js wait` in the background, and write back only accepted edits through `stage`, `push`, `verify` and `done`. `--watch` keeps the page in step with co-authors' edits; `--zh-pdf` adds `<main>-zh.tex` and `oas-zh/` to the project and briefly switches its main document and compiler, so ask before the first run.
+When the user wants to read the paper in Chinese or review your edits on a page, use `overleaf-agent-sync read <project>` (one-time `npm install --prefix <overleaf-agent-sync>/desk`; ask before installing). Follow [desk/README.md](desk/README.md): translate pending blocks with `translate.js`, propose edits with `review.js add`, wait for the user's submit with `review.js wait` in the background, and write back only accepted edits through `stage`, `push`, `verify` and `done`. `--watch` keeps the page in step with co-authors' edits; `--zh-pdf` adds `<main>-zh.tex` and `oas-zh/` to the project and briefly switches its main document and compiler, so ask before the first run.
 
 Test anything that writes (write-back, `--zh-pdf`) on a copy made with `overleaf-agent-sync copy <project> --name "..."`, never on the user's real project. A copy belongs to the user, so it compiles under the user's own plan and a long paper may time out there.
 

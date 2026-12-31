@@ -1,5 +1,5 @@
 {
-  "name": "overleaf-agent-sync-reader",
+  "name": "overleaf-agent-sync-desk",
   "private": true,
   "description": "Bilingual reading page and edit review for overleaf-agent-sync",
   "license": "MIT",
