@@ -19,7 +19,8 @@ Edits go through Overleaf's real-time collaboration channel, exactly as if you t
 | `mkdir`   | Create folders; existing ones are skipped | yes |
 | `rm`      | Delete documents, files or folders. Without `--yes` it only lists what would be deleted | only with `--yes` |
 | `push`    | Update existing documents with minimal edits, upload new files and images | yes |
-| `compile` | Compile and save `output.pdf`, `output.log`, `output.blg`; `--main` compiles another main file and switches back afterwards | only temporarily, with `--main` |
+| `compile` | Compile and save `output.pdf`, `output.log`, `output.blg` (and `.aux`, `.bbl`, `.synctex.gz`); `--main` compiles another main file and switches back afterwards | only temporarily, with `--main` |
+| `read`    | Open a local reading page: English, Chinese or side by side, with review of the agent's proposed edits ([reader/README.md](reader/README.md)) | no (edits go back through `push`) |
 
 Safety built in:
 
@@ -70,7 +71,10 @@ overleaf-agent-sync mkdir   <project> paper paper/figs
 overleaf-agent-sync push    <project> manifest.json
 overleaf-agent-sync verify  <project> manifest.json
 overleaf-agent-sync compile <project> out/ [--main paper/main.tex] [--clear]
+overleaf-agent-sync read    <project>                       # reading page at http://localhost:8770
 ```
+
+The reading page needs a one-time `npm install --prefix reader`; see [reader/README.md](reader/README.md).
 
 Options: `--server <url>` for a self-hosted Overleaf (default `https://www.overleaf.com`); `--browser <path>` to pick the browser for `login` (otherwise auto-detected, or set `OAS_BROWSER`); `--vscdb <path>` if the extension login is not found automatically.
 

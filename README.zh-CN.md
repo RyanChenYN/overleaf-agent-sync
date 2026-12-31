@@ -19,7 +19,8 @@
 | `mkdir`   | 新建文件夹，已存在的跳过 | 是 |
 | `rm`      | 删除文档、文件或文件夹；不加 `--yes` 时只列出将要删除的内容 | 仅加 `--yes` 时 |
 | `push`    | 以最小改动更新已有文档，上传新文件和图片 | 是 |
-| `compile` | 编译并保存 `output.pdf`、`output.log`、`output.blg`；加 `--main` 可编译另一个主文件，编完自动切回 | 仅在用 `--main` 时临时改动 |
+| `compile` | 编译并保存 `output.pdf`、`output.log`、`output.blg`（以及 `.aux`、`.bbl`、`.synctex.gz`）；加 `--main` 可编译另一个主文件，编完自动切回 | 仅在用 `--main` 时临时改动 |
+| `read`    | 打开本地阅读页：英文、中文或中英对照，并逐条审阅助手提出的改动（见 [reader/README.md](reader/README.md)） | 否（改动经 `push` 写回） |
 
 内置的安全措施：
 
@@ -72,7 +73,10 @@ overleaf-agent-sync mkdir   <project> paper paper/figs
 overleaf-agent-sync push    <project> manifest.json
 overleaf-agent-sync verify  <project> manifest.json
 overleaf-agent-sync compile <project> out/ [--main paper/main.tex] [--clear]
+overleaf-agent-sync read    <project>                       # 阅读页：http://localhost:8770
 ```
+
+阅读页需要先运行一次 `npm install --prefix reader`，详见 [reader/README.md](reader/README.md)。
 
 选项：`--server <url>` 用于自建的 Overleaf（默认 `https://www.overleaf.com`）；`--browser <path>` 指定 `login` 用哪个浏览器（否则自动查找，也可用环境变量 `OAS_BROWSER`）；`--vscdb <path>` 用于自动找不到插件登录的情况。
 

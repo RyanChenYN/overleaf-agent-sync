@@ -2,9 +2,13 @@
   "name": "overleaf-agent-sync",
   "version": "0.1.0",
   "description": "Read, edit and compile Overleaf projects from the terminal or an AI agent, reusing the Overleaf Workshop VS Code login.",
-  "bin": { "overleaf-agent-sync": "bin/overleaf-agent-sync.js" },
-  "files": ["bin", "lib", "SKILL.md", "README.md", "README.zh-CN.md", "LICENSE"],
-  "engines": { "node": ">=22.5" },
+  "bin": {
+    "overleaf-agent-sync": "bin/overleaf-agent-sync.js"
+  },
+  "files": ["bin", "lib", "reader/read.js", "reader/serve.js", "reader/builder", "reader/viewer", "reader/package.json", "reader/README.md", "SKILL.md", "README.md", "README.zh-CN.md", "LICENSE"],
+  "engines": {
+    "node": ">=22.5"
+  },
   "dependencies": {
     "diff-match-patch": "^1.0.5",
     "socket.io-client": "github:overleaf/socket.io-client#0.9.17-overleaf-5"

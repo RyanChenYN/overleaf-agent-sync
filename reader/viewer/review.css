@@ -1,0 +1,175 @@
+:root {
+  --amber: #b7791f;
+  /* Darken the muted grey for normal-size text on the warm tint. */
+  --tertiary-text: #6b6a64;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --amber: #d4a05b;
+    --tertiary-text: var(--muted);
+  }
+}
+
+/* Review controls */
+.tools, #review-toggle, .review-line, .review-card fieldset, .handoff-actions {
+  display: flex; align-items: center; gap: 8px;
+}
+.tools { justify-self: end; white-space: nowrap; gap: 14px; }
+#review-toggle, .review-card fieldset button, #handoff {
+  height: 34px; padding: 0 13px; border: 1px solid var(--border);
+}
+#review-toggle { padding: 0 9px 0 12px; }
+#review-toggle:hover, #review-toggle[aria-expanded=true], .review-card fieldset button:enabled:hover {
+  background: var(--hover);
+}
+#review-toggle.processing { position: relative; }
+#review-toggle.processing::after {
+  content: ""; position: absolute; top: -4px; right: -4px; width: 7px; height: 7px;
+  background: var(--amber); border-radius: 50%; border: 2px solid var(--paper);
+}
+.proposal-dot { background: var(--amber); }
+.dot + .proposal-dot { margin-left: -8px; }
+@media (max-width: 1120px) {
+  .tools { gap: 8px; }
+  #version { display: block; font-size: 11px; margin-left: -.5em; }
+}
+@media (max-width: 480px) {
+  #toolbar { padding-inline: 10px; column-gap: 4px; }
+  #views { grid-column: 2; grid-row: 1; }
+  #views button { padding: 0 8px; min-width: auto; flex: auto; }
+  .tools { grid-column: 1/-1; justify-self: stretch; justify-content: space-between; }
+  #review-toggle { margin-left: auto; }
+  #version { display: inline; margin: 0; }
+  #review label { gap: 5px; }
+  #count { gap: 0; padding: 0; }
+  :root:has(#review[hidden] + #review-toggle[hidden]) { --header: 52px; }
+  #toolbar:has(#review[hidden] + #review-toggle[hidden]) { grid-template-rows: 1fr; }
+  .tools:has(#review[hidden] + #review-toggle[hidden]) { display: none; }
+}
+@media (max-width: 370px) {
+  #toolbar { padding-inline: 6px; }
+  #menu { margin-right: 0; }
+  .brand { font-size: 12px; gap: 4px; }
+  #views button { padding-inline: 5px; }
+  #version { display: block; margin-left: -.5em; }
+}
+
+/* Tinted proposals sit alongside unfilled historical edits. */
+.prop {
+  cursor: pointer; border-radius: 4px; padding-block: 2px;
+  background: var(--hover); -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.prop-badge {
+  white-space: nowrap; vertical-align: .1em; margin: 0 5px 0 2px;
+  color: var(--soft); font: 500 12px/1.45 var(--ui);
+}
+.prop-badge::before {
+  content: "#" attr(data-number) "\2060"; border: 1px solid var(--border);
+  padding: 1px 6px; border-radius: 999px;
+}
+.prop[data-state=accept] .prop-badge::after { content: "✓\2060"; margin-left: 4px; color: var(--green-text); }
+.prop, .proposal-diff { --insertion: var(--green-text); }
+.prop[data-state=reject], [data-state=reject] .proposal-diff {
+  --insertion: var(--tertiary-text);
+  --deletion: var(--tertiary-text);
+}
+.prop[data-state=reject], .prop[data-state=reject] :is(a, .foot) { color: var(--tertiary-text); }
+.prop ins, .proposal-diff ins {
+  text-decoration: underline; text-underline-offset: .17em;
+}
+.prop.linked .prop-badge::before { border-color: var(--soft); }
+.prop.linked:not(:focus-visible) { outline: 1px solid var(--border); }
+.review-flash:not(:focus-visible) { outline: 1px solid var(--muted); outline-offset: 1px; border-radius: 4px; }
+.prop-hint, .past-diff summary { font: 13px/1.8 var(--ui); color: var(--soft); }
+.prop-hint { margin-right: 8px; }
+.past-diff summary { cursor: pointer; margin-top: 8px; }
+.past-diff summary:hover { color: var(--ink); }
+.past-diff > div { border-left: 2px solid var(--border); padding-left: 14px; margin-top: 8px; }
+
+/* Panel and hover card */
+#proposals {
+  width: 580px; max-height: calc(100dvh - var(--header) - 20px);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.panel-head { padding: 18px 22px; border-bottom: 1px solid var(--rule); }
+.panel-head strong { font-size: 17px; }
+.handoff-actions { margin-left: auto; gap: 14px; }
+#totals { color: var(--soft); margin-top: 10px; font-size: 13px; line-height: 1.8; text-wrap: balance; word-break: keep-all; }
+#submit-status { font-size: 13px; color: var(--soft); }
+#submit-status:not(:empty) { margin-top: 6px; }
+.processing + #proposals #submit-status::before, .chip::before {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.processing + #proposals #submit-status::before {
+  content: ""; display: inline-block; vertical-align: middle; margin-right: 6px; background: var(--amber);
+}
+#proposal-list { padding: 16px; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
+#proposal-list summary { cursor: pointer; padding: 10px; font-weight: 500; color: var(--soft); }
+#proposal-list summary:hover { color: var(--ink); }
+#proposal-popover { z-index: 6; width: 384px; }
+.review-card { padding: 20px; background: var(--panel); overflow-wrap: anywhere; }
+#proposal-list .review-card { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; }
+#proposal-list .jumpable { cursor: pointer; }
+#proposal-list .jumpable:hover { border-color: var(--muted); }
+.review-line { flex-wrap: wrap; gap: 10px; }
+.review-line strong { white-space: nowrap; }
+.review-card .review-line strong { font-size: 15px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
+  border-radius: 999px; border: 1px solid var(--border); color: var(--soft); font-size: 12px;
+}
+[data-state=accept] .chip::before { content: ""; background: var(--green); }
+[data-state=conflict] .chip::before { content: ""; background: var(--deletion); }
+[data-state=reject] .chip { color: var(--tertiary-text); }
+[data-state=applied] .chip { color: var(--green-text); }
+.section-link { margin-left: auto; color: var(--soft); text-align: start; }
+.section-link::after { content: " ↗"; }
+.explanation, .feedback, .conflict { white-space: pre-wrap; margin-top: 12px; line-height: 1.7; }
+.explanation { font-size: 15px; }
+.feedback, .conflict { color: var(--soft); border-left: 2px solid var(--amber); padding-left: 12px; }
+.conflict { border-color: var(--deletion); }
+.instruction {
+  margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--hover);
+  line-height: 1.65; white-space: pre-wrap; cursor: text;
+}
+.reply { color: var(--soft); margin-top: 5px; }
+.waiting { color: var(--soft); font-size: 13px; margin-right: 10px; }
+.review-card fieldset { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; flex-wrap: wrap; }
+.review-card fieldset .primary:enabled, #handoff:enabled {
+  color: var(--on-green); border-color: transparent; background: var(--green);
+}
+.review-card fieldset .primary:enabled:hover, #handoff:enabled:hover { background: var(--green-hover); }
+.review-card fieldset .primary:enabled:active, #handoff:enabled:active { background: var(--green-active); }
+.withdraw, :where(#copy-handoff), .expand-diff { min-height: 32px; color: var(--soft); }
+:is(.section-link, .withdraw, #copy-handoff, .expand-diff):enabled:hover {
+  color: var(--green-hover); text-decoration: underline; text-underline-offset: .2em;
+}
+.review-card button:disabled, .handoff-actions button:disabled { color: var(--muted); cursor: default; }
+.review-card textarea, .manual-copy {
+  display: block; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  font: 15px/1.5 var(--ui); color: var(--ink); background: var(--paper); resize: vertical;
+}
+.review-card textarea::placeholder { color: var(--soft); }
+.proposal-diff { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 16px; font: 16px/1.65 var(--serif); }
+.proposal-diff:lang(zh) { font: 15px/1.8 Georgia, var(--song); }
+.proposal-diff a { color: var(--green-text); }
+.proposal-diff a:hover { color: var(--green-hover); }
+.proposal-diff a:active { color: var(--green-active); }
+.proposal-diff :is(ins, del) a { color: inherit; }
+.expand-diff { margin-top: 4px; }
+@media (max-width: 480px) {
+  .review-card, .panel-head { padding: 15px; }
+  #proposal-list { padding: 10px; }
+  .review-card fieldset { gap: 5px; }
+  .review-card fieldset button { padding-inline: 9px; }
+  .handoff-actions { order: 1; width: 100%; margin: 0; }
+  #close-panel { margin-left: auto; }
+  .panel-head .review-line { row-gap: 5px; }
+}
+@media (max-width: 350px) {
+  .review-card fieldset button { padding-inline: 6px; }
+}
+@media (max-height: 520px) {
+  #proposals { display: block; overflow: auto; }
+  #proposal-list { overflow: visible; }
+}

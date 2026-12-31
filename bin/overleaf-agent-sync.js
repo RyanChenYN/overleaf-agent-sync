@@ -15,7 +15,11 @@ Usage:
   overleaf-agent-sync push    <project> <manifest.json>          update or upload the files listed in a manifest
   overleaf-agent-sync verify  <project> <manifest.json>          compare the project with the local files (read-only)
   overleaf-agent-sync compile <project> <outDir> [--main <path.tex>] [--clear]
-                                                                 compile and save output.pdf/.log/.blg
+                                                                 compile and save output.pdf/.log/.blg/.aux/.bbl/.synctex.gz
+  overleaf-agent-sync read    <project> [--main <path.tex>] [--dir <workDir>] [--port 8770]
+                              [--prev <older source dir> --prev-label <name>] [--build-only]
+                                                                 pull, compile and open a bilingual reading page
+                                                                 (needs: npm install --prefix reader; see reader/README.md)
 
 <project> is the project id or its URL, e.g. https://www.overleaf.com/project/<id>
 
@@ -36,7 +40,8 @@ function parse(argv) {
     if (a === '-h' || a === '--help') opts.help = true;
     else if (a === '--clear') opts.clear = true;
     else if (a === '--yes') opts.yes = true;
-    else if (['--server', '--vscdb', '--main', '--browser'].includes(a)) {
+    else if (a === '--build-only') opts['build-only'] = true;
+    else if (['--server', '--vscdb', '--main', '--browser', '--dir', '--port', '--prev', '--prev-label'].includes(a)) {
       if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
       opts[a.slice(2)] = argv[++i];
     } else if (a.startsWith('--')) throw new Error(`Unknown option ${a}`);

@@ -30,6 +30,10 @@ description: Read, edit, upload and compile files of an Overleaf project with th
 6. Check: `overleaf-agent-sync verify <project> manifest.json`. Report success only if every entry says `MATCH`.
 7. Compile: `overleaf-agent-sync compile <project> out/ [--clear]` and read `out/output.log` for errors. To compile a file that is not the main document, use `--main <path.tex>`; it switches the main document temporarily and restores it. Ask first, and report the "main document restored" line.
 
+## Reading page and edit review
+
+When the user wants to read the paper in Chinese, compare versions, or review your edits on a page, use `overleaf-agent-sync read <project>` (one-time `npm install --prefix <overleaf-agent-sync>/reader`; ask before installing). Follow [reader/README.md](reader/README.md): translate pending blocks with `translate.js`, propose edits with `review.js add`, wait for the user's submit with `review.js wait` in the background, and write back only accepted edits through `stage`, `push`, `verify` and `done`. Test write-back on a copy of the user's project, never on the real one.
+
 ## Reporting
 
 Tell the user which files changed in the project, that `verify` matched, and the compile result. Do not paste the manifest's absolute local paths if they reveal private folder names the user did not mention.
