@@ -10,6 +10,8 @@ Usage:
   overleaf-agent-sync tree    <project> [folder]                 list folders, documents and files
   overleaf-agent-sync pull    <project> [folder] <localDir>      download a folder (or the whole project)
   overleaf-agent-sync mkdir   <project> <folder/path> [...]      create folders (existing ones are skipped)
+  overleaf-agent-sync rm      <project> <path> [...] [--yes]     delete documents, files or folders; without --yes
+                                                                 it only lists what would be deleted
   overleaf-agent-sync push    <project> <manifest.json>          update or upload the files listed in a manifest
   overleaf-agent-sync verify  <project> <manifest.json>          compare the project with the local files (read-only)
   overleaf-agent-sync compile <project> <outDir> [--main <path.tex>] [--clear]
@@ -33,6 +35,7 @@ function parse(argv) {
     const a = argv[i];
     if (a === '-h' || a === '--help') opts.help = true;
     else if (a === '--clear') opts.clear = true;
+    else if (a === '--yes') opts.yes = true;
     else if (['--server', '--vscdb', '--main', '--browser'].includes(a)) {
       if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
       opts[a.slice(2)] = argv[++i];

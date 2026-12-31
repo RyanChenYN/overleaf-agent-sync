@@ -17,6 +17,7 @@
 | `pull`    | 把某个文件夹（或整个项目）下载到本地 | 否 |
 | `verify`  | 把清单里的文件和项目逐字节比对 | 否 |
 | `mkdir`   | 新建文件夹，已存在的跳过 | 是 |
+| `rm`      | 删除文档、文件或文件夹；不加 `--yes` 时只列出将要删除的内容 | 仅加 `--yes` 时 |
 | `push`    | 以最小改动更新已有文档，上传新文件和图片 | 是 |
 | `compile` | 编译并保存 `output.pdf`、`output.log`、`output.blg`；加 `--main` 可编译另一个主文件，编完自动切回 | 仅在用 `--main` 时临时改动 |
 
@@ -25,6 +26,7 @@
 - **不会悄悄覆盖别人的修改。** 清单里每一项可以给一个 `base`（你这次修改所依据的版本）。如果项目里的内容已经不等于 `base`，说明期间有人改过，`push` 会在写入这个文件之前停下。
 - **修改先自检。** 先用文本差异算法算出修改，在本地重放一遍，结果和新文本完全一致才发送。
 - **遇到第一个失败就停止**，并报告已完成的部分。
+- **删除很谨慎。** `rm` 默认只预览，加 `--yes` 才真正删除。它会先核对所有路径，有一个不存在就什么都不删；也不会删除主文档、包含主文档的文件夹或项目根目录。
 - **凭据归你所有。** `login` 在一个临时浏览器配置里进行，只读取 Overleaf 自己的 Cookie，不碰你平时用的浏览器，也不碰其他网站。Cookie 和 CSRF 令牌只发给 Overleaf 服务器，从不打印；磁盘上唯一的一份是你主目录下的会话文件（`~/.overleaf-agent-sync/session.json`），以仅限本人读写的权限保存。
 
 ## 环境要求
@@ -101,14 +103,14 @@ overleaf-agent-sync compile <project> out/                  # 5. 检查 PDF 和�
 
 - **这不是 Overleaf 的官方接口。** 它用的是网页编辑器的内部协议，Overleaf 随时可能修改。
 - **Overleaf 的[可接受使用政策](https://www.overleaf.com/legal#Use)** 要求使用方式与"正常的人工操作"一致，不能把 Overleaf 当作外部系统的处理引擎或 API。请只在自己的项目上、以接近人工的频率使用；不要循环调用、批量操作大量项目，或把它当作某个服务的后端。使用后果由使用者自负。
-- 不支持修订模式、批注和项目共享设置；不会删除任何文件。
+- 不支持修订模式、批注、重命名和项目共享设置。
 
 ## 实现原理
 
 0. `login` 用一个临时配置启动 Chromium 内核的浏览器，打开 Overleaf 登录页，通过 Chrome DevTools Protocol（Chrome 开发者工具协议）等你登录完成，然后只读取 Overleaf 的 Cookie 和 CSRF 令牌，保存到 `~/.overleaf-agent-sync/session.json`。如果没有这个文件，工具就退回到下面的 Overleaf Workshop 登录。
 1. Overleaf Workshop 把登录信息存在 VS Code 的 SQLite 状态数据库里（`globalStorage/state.vscdb`，键名 `iamhyc.overleaf-workshop`）。`overleaf-agent-sync` 以只读方式打开它，取出会话 Cookie 和 CSRF 令牌。
 2. 通过 Socket.IO 连接（Overleaf 维护的 socket.io-client 0.9 分支）加入项目，服务器返回项目文件树。文档用 `joinDoc` 读取，用 `applyOtUpdate` 修改；修改内容是用 diff-match-patch 算出的 OT 操作（操作变换，即"在某个位置插入或删除一段文字"）。
-3. 建文件夹、上传、下载二进制文件、编译和设置主文档，用的是网页编辑器同样的 HTTP 接口。
+3. 建文件夹、上传、删除、下载二进制文件、编译和设置主文档，用的是网页编辑器同样的 HTTP 接口。
 
 ## 相关项目
 

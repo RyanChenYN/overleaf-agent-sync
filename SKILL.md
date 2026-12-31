@@ -13,7 +13,7 @@ description: Read, edit, upload and compile files of an Overleaf project with th
 - **Never handle credentials yourself.** Do not read, print or copy the VS Code state database, cookies or tokens. Never ask the user for their Overleaf password.
 - **Do not log in yourself.** `login` opens a browser for the user to sign in; it needs a human. If there is no session yet, or exit code 3 means the session expired, stop and ask the user to run `overleaf-agent-sync login` once (or log in again with Overleaf Workshop in VS Code). Do not retry in a loop.
 - **Work at a human pace** on the user's own project: no polling, no loops over many projects (Overleaf's Acceptable Use Policy).
-- Never delete or rename project files; overleaf-agent-sync cannot, and you should not work around it.
+- **Delete only after explicit consent, every time.** First run `rm` without `--yes` and show the user its `WOULD DELETE` list (folders are deleted with everything inside). Run it again with `--yes` only after the user agrees to that exact list; their approval of one delete does not cover another. If a file only needs new content, use `push` instead of deleting and re-creating it.
 
 ## Workflow for an edit
 

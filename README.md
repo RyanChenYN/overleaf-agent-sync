@@ -17,6 +17,7 @@ Edits go through Overleaf's real-time collaboration channel, exactly as if you t
 | `pull`    | Download a folder (or the whole project) to a local folder | no |
 | `verify`  | Compare the files in a manifest with the project, byte by byte | no |
 | `mkdir`   | Create folders; existing ones are skipped | yes |
+| `rm`      | Delete documents, files or folders. Without `--yes` it only lists what would be deleted | only with `--yes` |
 | `push`    | Update existing documents with minimal edits, upload new files and images | yes |
 | `compile` | Compile and save `output.pdf`, `output.log`, `output.blg`; `--main` compiles another main file and switches back afterwards | only temporarily, with `--main` |
 
@@ -25,6 +26,7 @@ Safety built in:
 - **No silent overwrite.** Give each manifest entry a `base` (the version your edit started from). If the project copy no longer equals `base`, because someone else edited it meanwhile, `push` stops before writing anything for that file.
 - **Self-checked edits.** The edit is computed as a diff and replayed locally; only if the replay gives exactly your new text is it sent.
 - **Stops on the first failure** and reports what was done.
+- **Careful deletes.** `rm` previews by default and deletes only with `--yes`. It checks every path first and deletes nothing if one is missing, and it refuses to delete the main document, a folder holding it, or the project root.
 - **Credentials stay yours.** `login` reads only Overleaf's own cookies, in a throwaway browser profile that never touches your normal browser or any other site. The cookie and CSRF token are sent only to the Overleaf server and never printed; the single copy on disk is the session file in your home directory (`~/.overleaf-agent-sync/session.json`), written with owner-only permissions.
 
 ## Requirements
@@ -99,14 +101,14 @@ Exit codes: `0` success, `1` some file did not match / a push stopped / compile 
 
 - **This is not an official Overleaf API.** It speaks the same protocol as the web editor, which Overleaf can change at any time.
 - **Overleaf's [Acceptable Use Policy](https://www.overleaf.com/legal#Use)** says use must be "consistent with normal, manual human interaction" and must not turn Overleaf into a processing engine or API for external systems. Use `overleaf-agent-sync` on your own projects at a human pace. Do not run it in loops, on many projects, or as a backend for a service. You are responsible for how you use it.
-- Track changes, comments and project sharing are not supported. Files are never deleted.
+- Track changes, comments, renaming and project sharing are not supported.
 
 ## How it works
 
 0. `login` launches a Chromium-based browser with a throwaway profile at the Overleaf login page, waits (over the Chrome DevTools Protocol) until you have signed in, then reads only Overleaf's cookies and CSRF token and saves them to `~/.overleaf-agent-sync/session.json`. If that file is absent, the tool falls back to the Overleaf Workshop login below.
 1. Overleaf Workshop stores its login in VS Code's SQLite state database (`globalStorage/state.vscdb`, key `iamhyc.overleaf-workshop`). `overleaf-agent-sync` opens it read-only and takes the session cookie and CSRF token.
 2. A Socket.IO connection (Overleaf's fork of socket.io-client 0.9) joins the project. The server answers with the project tree. Documents are read with `joinDoc` and edited with `applyOtUpdate`, using operational-transformation edits (insert or delete text at a position) computed with diff-match-patch.
-3. Folders, uploads, binary downloads, compiling and the main-document setting use the same HTTP endpoints as the web editor.
+3. Folders, uploads, deletes, binary downloads, compiling and the main-document setting use the same HTTP endpoints as the web editor.
 
 ## Related projects
 
