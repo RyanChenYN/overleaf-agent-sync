@@ -1,90 +1,127 @@
-# overleaf-agent-sync
+<p align="center"><img src="assets/banner.svg" width="760" alt="overleaf-agent-sync"></p>
 
-[中文说明](README.zh-CN.md)
+<p align="center"><b>Let your agent read, edit and compile your Overleaf paper.<br>Follow the paper and the agent's edits live, in English and Chinese side by side, and approve each edit.<br>No Overleaf Premium needed.</b></p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.5-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22.5 or newer">
+  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-README-red" alt="中文说明"></a>
+</p>
+
+## Updates
+
+- **2027-01-01** oas Desk: review the agent's edits right in the text, get a clean Chinese PDF; installing no longer needs Git.
+- **2026-12-31** The reading page: English, Chinese or side by side, live co-author edits, review of proposed edits. One-command browser login; `rm`.
+- **2026-12-29** First release.
+
+## Highlights
 
 <p align="center"><img src="assets/demo.svg" width="760" alt="overleaf-agent-sync: an AI agent reads, edits live, verifies and compiles an Overleaf project"></p>
 
-Read, edit and compile an Overleaf project from the terminal, or let an AI coding agent (Antigravity, Codex, ...) do it, **without typing a password or creating a token**. Run `overleaf-agent-sync login` once: a browser window opens, you log in to Overleaf, and the session is saved for later. (If you already use the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension, its login is reused automatically and you can skip `login`.)
+1. **Your agent works on the real project.** It reads, edits and compiles through Overleaf's real-time collaboration channel, exactly like typing in the browser: edits land in the project history, and co-authors who have the paper open see them live.
+2. **Read the paper in English and Chinese, live.** oas Desk shows the whole paper in English, Chinese or side by side, and follows co-authors' edits as they happen.
+3. **Approve each edit.** The agent's edits are marked on the sentences they change. Click one to accept, reject or guide it; only accepted edits are written back to Overleaf.
+4. **No Overleaf Premium needed.** Overleaf's Git integration and GitHub sync are premium features; this tool works on a free account.
+5. **Writes you can trust.** A file someone else changed is never silently overwritten, every write is checked against the project byte by byte, and deletes are previewed first.
 
-Edits go through Overleaf's real-time collaboration channel, exactly as if you typed them in the browser: they show up in the project history, and collaborators who have the project open see them live.
+## Contents
 
-## What it can do
+- [Get started with your agent](#get-started-with-your-agent)
+- [Install](#install)
+- [Usage](#usage)
+- [oas Desk](#oas-desk)
+- [Please read](#please-read)
+- [Reference](#reference)
+- [Related projects](#related-projects)
+- [License](#license)
 
-| Command | What it does | Changes the project? |
-| --- | --- | --- |
-| `login`   | Open a browser once, log in, and save the session | no |
-| `tree`    | List folders, documents and binary files; marks the main document | no |
-| `pull`    | Download a folder (or the whole project) to a local folder | no |
-| `verify`  | Compare the files in a manifest with the project, byte by byte | no |
-| `mkdir`   | Create folders; existing ones are skipped | yes |
-| `rm`      | Delete documents, files or folders. Without `--yes` it only lists what would be deleted | only with `--yes` |
-| `push`    | Update existing documents with minimal edits, upload new files and images | yes |
-| `compile` | Compile and save `output.pdf`, `output.log`, `output.blg` (and `.aux`, `.bbl`, `.synctex.gz`); `--main` compiles another main file and switches back afterwards | only temporarily, with `--main` |
-| `copy`    | Copy the whole project, e.g. to test on | creates a new project |
-| `read`    | Open a local reading page: English, Chinese or side by side, with review of the agent's proposed edits; `--watch` follows co-authors' edits live, `--zh-pdf` adds a Chinese PDF ([desk/README.md](desk/README.md)) | no; `--zh-pdf` adds the Chinese version's files |
+## Get started with your agent
 
-Safety built in:
-
-- **No silent overwrite.** Give each manifest entry a `base` (the version your edit started from). If the project copy no longer equals `base`, because someone else edited it meanwhile, `push` stops before writing anything for that file.
-- **Self-checked edits.** The edit is computed as a diff and replayed locally; only if the replay gives exactly your new text is it sent.
-- **Stops on the first failure** and reports what was done.
-- **Careful deletes.** `rm` previews by default and deletes only with `--yes`. It checks every path first and deletes nothing if one is missing, and it refuses to delete the main document, a folder holding it, or the project root.
-- **Credentials stay yours.** `login` reads only Overleaf's own cookies, in a throwaway browser profile that never touches your normal browser or any other site. The cookie and CSRF token are sent only to the Overleaf server and never printed; the single copy on disk is the session file in your home directory (`~/.overleaf-agent-sync/session.json`), written with owner-only permissions.
-
-## Get started with your Agent
-
-Copy this sentence to your AI agent (Antigravity, Codex, ...):
+Copy this sentence to your AI agent (Codex, Antigravity, ...):
 
 ```text
 Install overleaf-agent-sync following https://github.com/RyanChenYN/overleaf-agent-sync, set up its SKILL.md, then connect me to my Overleaf project.
 ```
 
-## Requirements
-
-- Node.js **22.5 or newer** (uses the built-in `node:sqlite`, `fetch` and `WebSocket`).
-- Git, only to clone the repository (downloading it as a ZIP from GitHub works as well).
-- A login, by either route:
-  - **`overleaf-agent-sync login`** (recommended): needs a Chromium-based browser (Chrome, Edge, Brave or Chromium) installed; or
-  - the **Overleaf Workshop** VS Code extension, logged in to your Overleaf account (command palette: `Overleaf: Login`).
-
-The tool takes two things from Overleaf Workshop only as fallbacks: the login (replaced by `login`) and two libraries (replaced by `npm install`). With both done, VS Code is not needed.
-
 ## Install
+
+**1. Requirements**
+
+- Node.js **22.5 or newer**.
+- A Chromium-based browser (Chrome, Edge, Brave or Chromium), used once to log in.
+- Git, only to clone the repository; downloading the ZIP from GitHub works as well.
+
+**2. Install**
 
 ```bash
 git clone https://github.com/RyanChenYN/overleaf-agent-sync.git
 cd overleaf-agent-sync
-npm install          # installs the two libraries; skip it only if Overleaf Workshop is installed (they are borrowed from it)
+npm install
 npm link             # optional: makes the `overleaf-agent-sync` command available everywhere
 ```
 
 Without `npm link`, run `node bin/overleaf-agent-sync.js ...` instead of `overleaf-agent-sync ...`.
 
+**3. Log in once**
+
+```bash
+overleaf-agent-sync login
+```
+
+A browser window opens at the Overleaf login page; after you sign in, the session is saved and reused from then on. If you use the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension and are logged in there, its login is picked up automatically and this step can be skipped.
+
 ## Usage
 
 `<project>` is the project id or its URL (`https://www.overleaf.com/project/<id>`).
 
+| Command | What it does | Changes the project? |
+| --- | --- | --- |
+| `tree <project> [folder]` | List folders, documents and binary files; marks the main document | no |
+| `pull <project> [folder] <localDir>` | Download a folder (or the whole project) | no |
+| `verify <project> manifest.json` | Compare the files in a manifest with the project, byte by byte | no |
+| `mkdir <project> <folder>...` | Create folders; existing ones are skipped | yes |
+| `rm <project> <path>... [--yes]` | Delete documents, files or folders; without `--yes` it only lists what would go | only with `--yes` |
+| `push <project> manifest.json` | Update documents with minimal edits, upload new files and images | yes |
+| `compile <project> <outDir> [--main <file>]` | Compile and save the PDF and logs; `--main` compiles another main file and switches back | only for the length of one compile, with `--main` |
+| `copy <project> --name "test copy"` | Copy the whole project, e.g. to test on | creates a new project |
+| `read <project> [--watch] [--zh-pdf]` | Open oas Desk at `http://localhost:8770` | no; `--zh-pdf` adds the Chinese version's files |
+
+A typical round trip:
+
 ```bash
-overleaf-agent-sync login                                   # once; opens a browser, saves the session
-overleaf-agent-sync tree    <project> [folder]
-overleaf-agent-sync pull    <project> [folder] <localDir>
-overleaf-agent-sync mkdir   <project> paper paper/figs
-overleaf-agent-sync push    <project> manifest.json
-overleaf-agent-sync verify  <project> manifest.json
-overleaf-agent-sync compile <project> out/ [--main paper/main.tex] [--clear]
-overleaf-agent-sync copy    <project> --name "test copy"
-overleaf-agent-sync read    <project> [--watch] [--zh-pdf]  # reading page at http://localhost:8770
+overleaf-agent-sync pull    <project> paper backup/      # 1. snapshot; also serves as "base"
+# 2. edit your local copy
+overleaf-agent-sync push    <project> manifest.json      # 3. write
+overleaf-agent-sync verify  <project> manifest.json      # 4. every line should say MATCH
+overleaf-agent-sync compile <project> out/               # 5. check the PDF and log
 ```
 
-The reading page (oas Desk) needs a one-time `npm install --prefix desk`; see [desk/README.md](desk/README.md).
+## oas Desk
 
 <p align="center"><img src="assets/desk-demo.svg" width="760" alt="oas Desk: read the paper in English, Chinese or side by side, follow co-authors live, review the agent's edits, and get a Chinese PDF"></p>
 
-Options: `--server <url>` for a self-hosted Overleaf (default `https://www.overleaf.com`); `--browser <path>` to pick the browser for `login` (otherwise auto-detected, or set `OAS_BROWSER`); `--vscdb <path>` if the extension login is not found automatically.
+oas Desk is a local reading page for your paper. It needs a one-time `npm install --prefix desk`, then `overleaf-agent-sync read <project>`.
 
-### Manifest
+- **Three ways to read.** English, Chinese, or both side by side, with the paper's own numbering, citations and figures from Overleaf's compile; no local TeX needed.
+- **Live.** With `--watch` the page follows co-authors' edits by itself.
+- **Review in the text.** The agent's edits are numbered and marked on the sentences they change. Accept, reject, or tell the agent what to change; a decision can be withdrawn until it is written back. The eye button hides the marks for a clean read.
+- **Chinese PDF.** `--zh-pdf` compiles the whole paper in Chinese on Overleaf, in the paper's own template. Compile time follows the project owner's plan, so on a free plan a long paper may time out.
 
-`push` and `verify` take a JSON list of files. Relative paths are resolved from the manifest's folder.
+Details for agents and users: [desk/README.md](desk/README.md).
+
+## Please read
+
+- **This is not an official Overleaf API.** It speaks the same protocol as the web editor, which Overleaf can change at any time.
+- **Overleaf's [Acceptable Use Policy](https://www.overleaf.com/legal#Use)** says use must be "consistent with normal, manual human interaction" and must not turn Overleaf into a processing engine or API for external systems. Use it on your own projects at a human pace. Do not run it in loops, on many projects, or as a backend for a service. You are responsible for how you use it.
+- **Your login stays on your machine.** `login` uses a throwaway browser profile and reads only Overleaf's own cookies. The cookie and CSRF token are sent only to the Overleaf server and never printed; the single copy on disk is `~/.overleaf-agent-sync/session.json`, readable only by you.
+- Track changes, comments, renaming and project sharing are not supported.
+
+## Reference
+
+<details>
+<summary><b>Manifest</b> (the file list for <code>push</code> and <code>verify</code>)</summary>
+
+Relative paths are resolved from the manifest's folder.
 
 ```json
 [
@@ -95,32 +132,40 @@ Options: `--server <url>` for a self-hosted Overleaf (default `https://www.overl
 
 - `path`: the file in the Overleaf project. Its folder must exist (use `mkdir`).
 - `local`: your new version.
-- `base` (optional, documents only): the version your edit started from.
+- `base` (optional, documents only): the version your edit started from. If the project copy no longer equals `base`, because someone else edited it meanwhile, `push` stops before writing that file.
 
-A typical round trip:
+</details>
 
-```bash
-overleaf-agent-sync pull   <project> paper backup/          # 1. snapshot; also serves as "base"
-# 2. edit your local copy
-overleaf-agent-sync push   <project> manifest.json          # 3. write
-overleaf-agent-sync verify <project> manifest.json          # 4. every line should say MATCH
-overleaf-agent-sync compile <project> out/                  # 5. check the PDF and log
-```
+<details>
+<summary><b>Safety checks</b></summary>
 
-Exit codes: `0` success, `1` some file did not match / a push stopped / compile failed, `2` other error, `3` session expired (run `overleaf-agent-sync login` again, or log in again with Overleaf Workshop).
+- **No silent overwrite:** see `base` above.
+- **Self-checked edits.** The edit is computed as a diff and replayed locally; only if the replay gives exactly your new text is it sent.
+- **Stops on the first failure** and reports what was done.
+- **Careful deletes.** `rm` previews by default and deletes only with `--yes`. It checks every path first and deletes nothing if one is missing, and it refuses to delete the main document, a folder holding it, or the project root.
 
-## Please read
+</details>
 
-- **This is not an official Overleaf API.** It speaks the same protocol as the web editor, which Overleaf can change at any time.
-- **Overleaf's [Acceptable Use Policy](https://www.overleaf.com/legal#Use)** says use must be "consistent with normal, manual human interaction" and must not turn Overleaf into a processing engine or API for external systems. Use `overleaf-agent-sync` on your own projects at a human pace. Do not run it in loops, on many projects, or as a backend for a service. You are responsible for how you use it.
-- Track changes, comments, renaming and project sharing are not supported.
+<details>
+<summary><b>Options and exit codes</b></summary>
 
-## How it works
+- `--server <url>`: a self-hosted Overleaf (default `https://www.overleaf.com`).
+- `--browser <path>`: the browser for `login` (otherwise auto-detected, or set `OAS_BROWSER`).
+- `--vscdb <path>`: where to find the Overleaf Workshop login if it is not found automatically.
+- `compile --clear`: clear Overleaf's cached output first.
 
-0. `login` launches a Chromium-based browser with a throwaway profile at the Overleaf login page, waits (over the Chrome DevTools Protocol) until you have signed in, then reads only Overleaf's cookies and CSRF token and saves them to `~/.overleaf-agent-sync/session.json`. If that file is absent, the tool falls back to the Overleaf Workshop login below.
-1. Overleaf Workshop stores its login in VS Code's SQLite state database (`globalStorage/state.vscdb`, key `iamhyc.overleaf-workshop`). `overleaf-agent-sync` opens it read-only and takes the session cookie and CSRF token.
-2. A Socket.IO connection (Overleaf's fork of socket.io-client 0.9) joins the project. The server answers with the project tree. Documents are read with `joinDoc` and edited with `applyOtUpdate`, using operational-transformation edits (insert or delete text at a position) computed with diff-match-patch.
+Exit codes: `0` success, `1` some file did not match / a push stopped / compile failed, `2` other error, `3` session expired (run `overleaf-agent-sync login` again).
+
+</details>
+
+<details>
+<summary><b>How it works</b></summary>
+
+1. `login` launches a Chromium-based browser with a throwaway profile at the Overleaf login page, waits (over the Chrome DevTools Protocol) until you have signed in, then reads only Overleaf's cookies and CSRF token and saves them. Without that file, the tool falls back to the Overleaf Workshop login, which it reads read-only from VS Code's state database.
+2. A Socket.IO connection (Overleaf's fork of socket.io-client 0.9) joins the project, and the server answers with the project tree. Documents are read with `joinDoc` and edited with `applyOtUpdate`, using operational-transformation edits (insert or delete text at a position) computed with diff-match-patch.
 3. Folders, uploads, deletes, binary downloads, compiling and the main-document setting use the same HTTP endpoints as the web editor.
+
+</details>
 
 ## Related projects
 
@@ -128,4 +173,4 @@ Exit codes: `0` success, `1` some file did not match / a push stopped / compile 
 
 ## License
 
-MIT. `overleaf-agent-sync` contains no code from Overleaf Workshop (AGPL-3.0). It reads the login the extension saved and, if you skip `npm install`, loads two third-party libraries bundled with it: socket.io-client (MIT) and diff-match-patch (Apache-2.0).
+MIT. `overleaf-agent-sync` contains no code from Overleaf Workshop (AGPL-3.0). It can read the login the extension saved and, if you skip `npm install`, load two third-party libraries bundled with it: socket.io-client (MIT) and diff-match-patch (Apache-2.0).

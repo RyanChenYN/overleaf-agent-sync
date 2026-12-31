@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="144" viewBox="0 58 1200 144" role="img" aria-labelledby="title">
+  <title id="title">overleaf-agent-sync</title>
+  <style>
+    :root { color: #171d24; }
+    .initial { fill: #218438; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #fff; }
+      .initial { fill: #4CC24A; }
+    }
+  </style>
+  <g transform="translate(54 86) scale(2.75)" fill="currentColor">
+    <path d="M3.5 3.75 15.25 15.5 3.5 27.25" fill="none" stroke="currentColor"
+          stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="21.5" y="27" width="17.75" height="5"/>
+    <rect x="46.75" width="19.5" height="32" fill="#4CC24A"/>
+  </g>
+  <defs>
+    <path id="e" d="M42 -17H14Q15 -7 26 -7Q33 -7 39 -10V-2Q33 1 25 1C11 1 4 -7 4 -20S12 -41 24 -41Q42 -41 42 -20ZM14 -24H32Q32 -33 23.5 -33Q15.5 -33 14 -24Z"/>
+    <path id="a" d="M7 -38Q14 -41 23 -41Q40 -41 40 -26V0H31L30 -5Q25 1 17 1Q4 1 4 -11.5Q4 -25 26 -25H30V-26Q30 -33 21 -33Q14 -33 7 -30ZM30 -18H26Q14 -18 14 -12Q14 -7 20 -7Q24 -7 27 -10Q30 -13 30 -17Z"/>
+    <path id="n" d="M6 0V-40H15L16 -34Q21 -41 29 -41Q41 -41 41 -26V0H31V-24Q31 -32 25 -32Q20 -32 16 -25V0Z"/>
+    <path id="hyphen" d="M9 -25H37V-16H9Z"/>
+  </defs>
+  <g transform="translate(277 150)" fill="currentColor" fill-rule="evenodd">
+    <path class="initial" d="M23 -41C35 -41 42 -33 42 -20S35 1 23 1S4 -7 4 -20S11 -41 23 -41ZM23 -32.5Q14.5 -32.5 14.5 -20T23 -7.5T31.5 -20T23 -32.5Z"/>
+    <path transform="translate(46)" d="M2 -40H13L23 -9 33 -40H44L29 0H17Z"/>
+    <use xlink:href="#e" x="92"/>
+    <path transform="translate(138)" d="M8 0V-40H17L18 -32Q23 -41 33 -41Q38 -41 41 -39V-25H32V-32Q22 -33 18 -21V0Z"/>
+    <path transform="translate(184)" d="M6 -57H27V-14Q27 -8 34 -8H41V0H31Q17 0 17 -14V-49H6Z"/>
+    <use xlink:href="#e" x="230"/>
+    <use xlink:href="#a" x="276"/>
+    <path transform="translate(322)" d="M4 -40H15V-42Q15 -58 33 -58Q38 -58 42 -57V-49Q38 -50 34 -50Q25 -50 25 -42V-40H40V-32H25V0H15V-32H4Z"/>
+    <use xlink:href="#hyphen" x="368"/>
+    <use class="initial" xlink:href="#a" x="414"/>
+    <path transform="translate(460)" d="M40 -40V-3Q40 17 20 17Q12 17 6 14V5Q13 9 20 9Q30 9 30 -2V-5Q26 0 19 0Q4 0 4 -20Q4 -41 20 -41Q27 -41 31 -35L32 -40ZM30 -21Q30 -32.5 22 -32.5Q14.5 -32.5 14.5 -20Q14.5 -8.5 22 -8.5Q30 -8.5 30 -20Z"/>
+    <use xlink:href="#e" x="506"/>
+    <use xlink:href="#n" x="552"/>
+    <path transform="translate(598)" d="M3 -40H14V-51L24 -54V-40H40V-32H24V-15Q24 -8 31 -8Q36 -8 40 -10V-1Q35 1 29 1Q14 1 14 -14V-32H3Z"/>
+    <use xlink:href="#hyphen" x="644"/>
+    <path class="initial" transform="translate(690)" d="M38 -38V-30Q31 -33 24 -33Q16 -33 16 -29C16 -22 41 -27 41 -12Q41 1 22 1Q12 1 5 -2V-11Q13 -7 22 -7Q31 -7 31 -11.5C31 -19 6 -14 6 -28Q6 -41 24 -41Q32 -41 38 -38Z"/>
+    <path transform="translate(736)" d="M2 -40H13L23.5 -11 33 -40H44L29 1Q23 17 10 17H5V9H10Q17 9 19 1Z"/>
+    <use xlink:href="#n" x="782"/>
+    <path transform="translate(828)" d="M40 -38V-29Q34 -32.5 28 -32.5Q15 -32.5 15 -20Q15 -7.5 28 -7.5Q34 -7.5 40 -11V-2Q35 1 26 1Q4.5 1 4.5 -20T26 -41Q35 -41 40 -38Z"/>
+  </g>
+</svg>
