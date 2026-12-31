@@ -4,7 +4,7 @@
 
 <p align="center"><img src="assets/demo.svg" width="760" alt="overleaf-agent-sync：AI 助手读取、实时修改、核对并编译 Overleaf 项目"></p>
 
-在终端里查看、修改和编译 Overleaf 项目，也可以交给 AI 编程助手（Claude Code、Codex 等）来做，**不需要输入密码，也不需要申请令牌**。只要运行一次 `overleaf-agent-sync login`：它会打开一个浏览器窗口，你在里面登录 Overleaf，会话就保存下来供以后使用。（如果你已经在用 VS Code 插件 [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop)，工具会自动借用它的登录，这一步可以跳过。）
+在终端里查看、修改和编译 Overleaf 项目，也可以交给 AI 编程助手（Antigravity、Codex 等）来做，**不需要输入密码，也不需要申请令牌**。只要运行一次 `overleaf-agent-sync login`：它会打开一个浏览器窗口，你在里面登录 Overleaf，会话就保存下来供以后使用。（如果你已经在用 VS Code 插件 [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop)，工具会自动借用它的登录，这一步可以跳过。）
 
 修改走的是 Overleaf 的实时协作通道，效果和在网页里打字一样：项目历史里能看到这次修改，正在打开项目的合作者也会实时看到。
 
@@ -31,7 +31,11 @@
 
 ## 立刻开始 with Agent
 
-把本项目的网址（https://github.com/RyanChenYN/overleaf-agent-sync）发给你的 AI 助手（Claude Code、Codex 等），让它安装并开始使用即可。
+把下面这句话复制给你的 AI 助手（Antigravity、Codex 等）：
+
+```text
+请按照 https://github.com/RyanChenYN/overleaf-agent-sync 的说明安装 overleaf-agent-sync，配置好其中的 SKILL.md，然后帮我连上我的 Overleaf 项目。
+```
 
 ## 环境要求
 

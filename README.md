@@ -4,7 +4,7 @@
 
 <p align="center"><img src="assets/demo.svg" width="760" alt="overleaf-agent-sync: an AI agent reads, edits live, verifies and compiles an Overleaf project"></p>
 
-Read, edit and compile an Overleaf project from the terminal, or let an AI coding agent (Claude Code, Codex, ...) do it, **without typing a password or creating a token**. Run `overleaf-agent-sync login` once: a browser window opens, you log in to Overleaf, and the session is saved for later. (If you already use the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension, its login is reused automatically and you can skip `login`.)
+Read, edit and compile an Overleaf project from the terminal, or let an AI coding agent (Antigravity, Codex, ...) do it, **without typing a password or creating a token**. Run `overleaf-agent-sync login` once: a browser window opens, you log in to Overleaf, and the session is saved for later. (If you already use the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension, its login is reused automatically and you can skip `login`.)
 
 Edits go through Overleaf's real-time collaboration channel, exactly as if you typed them in the browser: they show up in the project history, and collaborators who have the project open see them live.
 
@@ -31,7 +31,11 @@ Safety built in:
 
 ## Get started with your Agent
 
-Send this page (https://github.com/RyanChenYN/overleaf-agent-sync) to your AI agent (Claude Code, Codex, ...) and ask it to install overleaf-agent-sync and get started.
+Copy this sentence to your AI agent (Antigravity, Codex, ...):
+
+```text
+Install overleaf-agent-sync following https://github.com/RyanChenYN/overleaf-agent-sync, set up its SKILL.md, then connect me to my Overleaf project.
+```
 
 ## Requirements
 

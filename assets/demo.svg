@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"
      role="img" aria-labelledby="title description">
   <title id="title">overleaf-agent-sync</title>
-  <desc id="description">An AI coding agent reads an Overleaf paper from the terminal, edits a sentence live, checks the result byte by byte and compiles a PDF. Agent edits appear live. Changes by co-authors are protected. Works with Claude Code, Codex and more.</desc>
+  <desc id="description">An AI coding agent reads an Overleaf paper from the terminal, edits a sentence live, checks the result byte by byte and compiles a PDF. Agent edits appear live. Changes by co-authors are protected. Works with Antigravity, Codex and more.</desc>
   <style>
     svg {
       font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -570,6 +570,6 @@
     <g transform="translate(108 284)">
       <rect class="underline accent" width="744" height="4" rx="2"/>
     </g>
-    <text class="subtitle secondary" x="480" y="352" font-size="32" font-weight="500">Works with Claude Code, Codex and more.</text>
+    <text class="subtitle secondary" x="480" y="352" font-size="32" font-weight="500">Works with Antigravity, Codex and more.</text>
   </g>
 </svg>
