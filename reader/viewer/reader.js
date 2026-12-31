@@ -3,9 +3,7 @@ import { renderReviews, refreshDecisions } from './review.js';
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
-const diff = $('#diff');
 const toc = $('#toc');
-const changes = $('#changes');
 const preview = $('#preview');
 const fold = $('#fold');
 const mobile = matchMedia('(max-width: 1000px)');
@@ -25,12 +23,6 @@ $('#menu').onclick = () => menu(!root.classList.contains('drawer'));
 $('#close-menu').onclick = $('#shade').onclick = () => menu(false);
 mobile.onchange = () => menu(false);
 
-function list(open) {
-  changes.hidden = !open;
-  $('#count').setAttribute('aria-expanded', open);
-}
-$('#count').onclick = () => list(changes.hidden);
-
 function setBranch(branch, expanded) {
   branch.hidden = !expanded;
   branch.previousElementSibling.querySelector('button').setAttribute('aria-expanded', expanded);
@@ -47,7 +39,7 @@ fold.onclick = () => {
   foldState();
 };
 
-function outline(edits) {
+function outline() {
   const expanded = new Set(Array.from(toc.querySelectorAll('[aria-expanded=true]'), btn => btn.previousSibling.hash));
   toc.replaceChildren();
   const levels = [toc];
@@ -81,28 +73,12 @@ function outline(edits) {
       label.append(en);
     }
     link.append(label);
-    if (s.changed && diff.checked) link.append(element('i', 'dot'));
     row.append(link);
     levels.at(-1).append(row);
     s.link = link;
   }
   math(toc, data.macros);
   foldState();
-  $('#review').hidden = !edits.length;
-  $('#version').textContent = data.prevLabel ? '（相对 ' + data.prevLabel + '）' : '';
-  $('#count span').textContent = edits.length;
-  $('#count').setAttribute('aria-label', '改动列表，共 ' + edits.length + ' 处');
-  changes.replaceChildren(element('strong', '', '改动列表'));
-  for (const { block, id, section } of edits) {
-    const link = element('a');
-    link.href = '#' + id;
-    link.append(element('span', 'tag', block.change.type === 'added' ? '新增' : '修改'));
-    const where = element('b');
-    if (section) where.innerHTML = [section.num, section[view === 'en' ? 'en' : 'zh']].filter(Boolean).join(' ');
-    link.append(where, element('span', 'reason', block.note));
-    changes.append(link);
-  }
-  math(changes, data.macros);
 }
 
 function updatePosition() {
@@ -144,16 +120,13 @@ function place() {
 function render() {
   const anchor = place();
   hidePreview();
-  list(false);
-  if (!data.blocks.some(b => b.change)) diff.checked = false;
   root.dataset.view = view;
-  root.classList.toggle('reviewing', diff.checked);
   for (const button of document.querySelectorAll('[data-lang]')) {
     button.setAttribute('aria-pressed', button.dataset.lang === view);
   }
-  const result = renderPaper(data, view, diff.checked);
+  const result = renderPaper(data, view);
   sections = result.sections;
-  outline(result.edits);
+  outline();
   renderReviews(data, view, result.locations);
   const date = new Date(data.builtAt);
   $('#updated').textContent = '更新于 ' + date.toLocaleString('zh-CN', {
@@ -175,7 +148,6 @@ $('#views').onclick = event => {
   try { localStorage.setItem('reader.language', view); } catch {}
   render();
 };
-diff.onchange = render;
 
 function jump(hash) {
   const node = document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -183,9 +155,7 @@ function jump(hash) {
   if (node.id === 'top') scrollTo(0, 0);
   else {
     node.scrollIntoView({ block: 'start' });
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      node.animate([{ backgroundColor: 'rgba(76,194,74,.15)' }, { backgroundColor: 'transparent' }], 1300);
-    }
+    node.animate([{ backgroundColor: 'rgba(76,194,74,.15)' }, { backgroundColor: 'transparent' }], 1300);
   }
   updatePosition();
 }
@@ -230,7 +200,6 @@ document.addEventListener('pointerout', e => {
 addEventListener('scroll', hidePreview);
 addEventListener('resize', hidePreview);
 document.addEventListener('click', e => {
-  if (!e.target.closest('#count')) list(false);
   const marker = e.target.closest('.cite, .foot');
   if (marker) {
     e.preventDefault();
@@ -242,17 +211,12 @@ document.addEventListener('click', e => {
   if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   const hash = link.hash;
-  if (changes.contains(link) && !diff.checked) {
-    diff.checked = true;
-    render();
-  }
   menu(false);
   if (location.hash !== hash) history.pushState(null, '', hash);
   jump(hash);
 });
 addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    list(false);
     menu(false);
     hidePreview();
   }

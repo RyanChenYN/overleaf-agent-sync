@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"
      role="img" aria-labelledby="title description">
   <title id="title">overleaf-agent-sync</title>
-  <desc id="description">An AI coding agent reads an Overleaf paper from the terminal, edits a sentence live, checks the result byte by byte and compiles a PDF. Agent edits appear live. Changes by co-authors are protected. Works with Antigravity, Codex and more.</desc>
+  <desc id="description">An AI coding agent reads an Overleaf paper from the terminal, edits a sentence live and compiles a PDF. No paid Overleaf membership is required. Changes by co-authors are protected. Works with Antigravity, Codex and more.</desc>
   <style>
     svg {
       font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -20,231 +20,231 @@
 
     /* A step at each boundary makes the scene intervals disjoint. */
 
-    #paper { animation: show-paper 18s infinite step-end; }
+    #paper { animation: show-paper 21s infinite step-end; }
     @keyframes show-paper {
       0% { opacity: 1; }
-      8.333333%, 100% { opacity: 0; }
+      7.142857%, 100% { opacity: 0; }
     }
 
-    #terminal { animation: show-terminal 18s infinite step-end; }
+    #terminal { animation: show-terminal 21s infinite step-end; }
     @keyframes show-terminal {
       0% { opacity: 0; }
-      8.333333% { opacity: 1; }
-      16.666667%, 100% { opacity: 0; }
+      7.142857% { opacity: 1; }
+      14.285714%, 100% { opacity: 0; }
     }
 
-    #together { animation: show-together 18s infinite step-end; }
+    #together { animation: show-together 21s infinite step-end; }
     @keyframes show-together {
       0% { opacity: 0; }
-      16.666667% { opacity: 1; }
-      25%, 100% { opacity: 0; }
+      14.285714% { opacity: 1; }
+      21.428571%, 100% { opacity: 0; }
     }
 
-    #read { animation: show-read 18s infinite step-end; }
+    #read { animation: show-read 21s infinite step-end; }
     @keyframes show-read {
       0% { opacity: 0; }
-      25% { opacity: 1; }
-      36.111111%, 100% { opacity: 0; }
+      21.428571% { opacity: 1; }
+      30.952381%, 100% { opacity: 0; }
     }
 
-    #edit { animation: show-edit 18s infinite step-end; }
+    #edit { animation: show-edit 21s infinite step-end; }
     @keyframes show-edit {
       0% { opacity: 0; }
-      36.111111% { opacity: 1; }
-      52.777778%, 100% { opacity: 0; }
+      30.952381% { opacity: 1; }
+      45.238095%, 100% { opacity: 0; }
     }
 
-    #check { animation: show-check 18s infinite step-end; }
+    #check { animation: show-check 21s infinite step-end; }
     @keyframes show-check {
       0% { opacity: 0; }
-      52.777778% { opacity: 1; }
-      64.444444%, 100% { opacity: 0; }
+      45.238095% { opacity: 1; }
+      55.238095%, 100% { opacity: 0; }
     }
 
-    #compile { animation: show-compile 18s infinite step-end; }
+    #compile { animation: show-compile 21s infinite step-end; }
     @keyframes show-compile {
       0% { opacity: 0; }
-      64.444444% { opacity: 1; }
-      72.222222%, 100% { opacity: 0; }
+      55.238095% { opacity: 1; }
+      61.904762%, 100% { opacity: 0; }
     }
 
-    #password { animation: show-password 18s infinite step-end; }
+    #password { animation: show-password 21s infinite step-end; }
     @keyframes show-password {
       0% { opacity: 0; }
-      72.222222% { opacity: 1; }
-      77.777778%, 100% { opacity: 0; }
+      61.904762% { opacity: 1; }
+      66.666667%, 100% { opacity: 0; }
     }
 
-    #coauthor { animation: show-coauthor 18s infinite step-end; }
+    #coauthor { animation: show-coauthor 21s infinite step-end; }
     @keyframes show-coauthor {
       0% { opacity: 0; }
-      77.777778% { opacity: 1; }
-      83.333333%, 100% { opacity: 0; }
+      66.666667% { opacity: 1; }
+      71.428571%, 100% { opacity: 0; }
     }
 
-    #verified { animation: show-verified 18s infinite step-end; }
+    #verified { animation: show-verified 21s infinite step-end; }
     @keyframes show-verified {
       0% { opacity: 0; }
-      83.333333% { opacity: 1; }
-      88.888889%, 100% { opacity: 0; }
+      71.428571% { opacity: 1; }
+      76.190476%, 100% { opacity: 0; }
     }
 
-    #end { animation: show-end 18s infinite step-end; }
+    #end { animation: show-end 21s infinite step-end; }
     @keyframes show-end {
       0% { opacity: 0; }
-      88.888889% { opacity: 1; }
-      98.333333% { opacity: 1; animation-timing-function: linear; }
+      76.190476% { opacity: 1; }
+      98.571429% { opacity: 1; animation-timing-function: linear; }
       100% { opacity: 0; }
     }
 
     /* Entrances use local coordinates centered on each composition. */
 
-    .page-in { animation: page-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .page-in { animation: page-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes page-in {
       0% { opacity: 0; transform: scale(.68); }
-      1.333333%, 100% { opacity: 1; transform: scale(1); }
+      1.142857%, 100% { opacity: 1; transform: scale(1); }
     }
 
-    .first-line { animation: first-line 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .first-line { animation: first-line 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes first-line {
       0% { transform: translateY(14px) scale(.95); }
-      1%, 100% { transform: none; }
+      0.857143%, 100% { transform: none; }
     }
 
-    .prompt-in { animation: prompt-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .prompt-in { animation: prompt-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes prompt-in {
-      0%, 8.333333% { transform: scale(.72); }
-      9.333333%, 100% { transform: none; }
+      0%, 7.142857% { transform: scale(.72); }
+      8%, 100% { transform: none; }
     }
 
-    .second-line { animation: second-line 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .second-line { animation: second-line 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes second-line {
-      0%, 8.333333% { transform: translateY(14px) scale(.95); }
-      9.333333%, 100% { transform: none; }
+      0%, 7.142857% { transform: translateY(14px) scale(.95); }
+      8%, 100% { transform: none; }
     }
 
-    .blink { animation: blink 18s infinite linear; }
+    .blink { animation: blink 21s infinite linear; }
     @keyframes blink {
-      0%, 10.222222% { opacity: 1; }
-      10.888889% { opacity: 0; }
-      12.444444% { opacity: 0; }
-      13.111111% { opacity: 1; }
-      14.888889% { opacity: 1; }
-      15.555556% { opacity: 0; }
+      0%, 8.761905% { opacity: 1; }
+      9.333333% { opacity: 0; }
+      10.666667% { opacity: 0; }
+      11.238095% { opacity: 1; }
+      12.761905% { opacity: 1; }
+      13.333333% { opacity: 0; }
       100% { opacity: 0; }
     }
 
-    .join-left { animation: join-left 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .join-left { animation: join-left 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes join-left {
-      0%, 16.666667% { transform: translateX(-250px); }
-      18.055556%, 100% { transform: none; }
+      0%, 14.285714% { transform: translateX(-250px); }
+      15.47619%, 100% { transform: none; }
     }
 
-    .join-right { animation: join-right 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .join-right { animation: join-right 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes join-right {
-      0%, 16.666667% { transform: translateX(250px); }
-      18.055556%, 100% { transform: none; }
+      0%, 14.285714% { transform: translateX(250px); }
+      15.47619%, 100% { transform: none; }
     }
 
-    .join-line { animation: join-line 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .join-line { animation: join-line 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes join-line {
-      0%, 16.666667% { transform: scale(.88); }
-      17.777778%, 100% { transform: none; }
+      0%, 14.285714% { transform: scale(.88); }
+      15.238095%, 100% { transform: none; }
     }
 
-    .name-in { animation: name-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .name-in { animation: name-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes name-in {
-      0%, 22.222222% { opacity: 0; transform: translateY(12px); }
-      23.111111%, 100% { opacity: 1; transform: none; }
+      0%, 19.047619% { opacity: 0; transform: translateY(12px); }
+      19.809524%, 100% { opacity: 1; transform: none; }
     }
 
-    .read-in { animation: read-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .read-in { animation: read-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes read-in {
-      0%, 25% { transform: translateX(-36px); }
-      26.055556%, 100% { transform: none; }
+      0%, 21.428571% { transform: translateX(-36px); }
+      22.333333%, 100% { transform: none; }
     }
 
     /* Each filename advances by one 16 px cell per step. */
 
-    .file0 { animation: file0 18s infinite steps(6, end); }
+    .file0 { animation: file0 21s infinite steps(6, end); }
     @keyframes file0 {
-      0%, 25.277778% { transform: translateX(0); }
-      26.277778%, 100% { transform: translateX(96px); }
+      0%, 21.666667% { transform: translateX(0); }
+      22.52381%, 100% { transform: translateX(96px); }
     }
 
-    .file1 { animation: file1 18s infinite steps(8, end); }
+    .file1 { animation: file1 21s infinite steps(8, end); }
     @keyframes file1 {
-      0%, 26.611111% { transform: translateX(0); }
-      27.833333%, 100% { transform: translateX(128px); }
+      0%, 22.809524% { transform: translateX(0); }
+      23.857143%, 100% { transform: translateX(128px); }
     }
 
-    .file2 { animation: file2 18s infinite steps(18, end); }
+    .file2 { animation: file2 21s infinite steps(18, end); }
     @keyframes file2 {
-      0%, 28.166667% { transform: translateX(0); }
-      30.388889%, 100% { transform: translateX(288px); }
+      0%, 24.142857% { transform: translateX(0); }
+      26.047619%, 100% { transform: translateX(288px); }
     }
 
-    .file3 { animation: file3 18s infinite steps(19, end); }
+    .file3 { animation: file3 21s infinite steps(19, end); }
     @keyframes file3 {
-      0%, 30.722222% { transform: translateX(0); }
-      33.055556%, 100% { transform: translateX(304px); }
+      0%, 26.333333% { transform: translateX(0); }
+      28.333333%, 100% { transform: translateX(304px); }
     }
 
-    .file4 { animation: file4 18s infinite steps(8, end); }
+    .file4 { animation: file4 21s infinite steps(8, end); }
     @keyframes file4 {
-      0%, 33.388889% { transform: translateX(0); }
-      34.5%, 100% { transform: translateX(128px); }
+      0%, 28.619048% { transform: translateX(0); }
+      29.571429%, 100% { transform: translateX(128px); }
     }
 
-    .branches { animation: branches 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .branches { animation: branches 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes branches {
-      0%, 26.333333% { opacity: 0; }
-      27.444444%, 100% { opacity: 1; }
+      0%, 22.571429% { opacity: 0; }
+      23.52381%, 100% { opacity: 1; }
     }
 
-    .edit-in { animation: edit-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .edit-in { animation: edit-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes edit-in {
-      0%, 36.111111% { transform: translateY(-15px) scale(.94); }
-      37.111111%, 100% { transform: none; }
+      0%, 30.952381% { transform: translateY(-15px) scale(.94); }
+      31.809524%, 100% { transform: none; }
     }
 
-    .strike { animation: strike 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .strike { animation: strike 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes strike {
-      0%, 38.888889% { transform: scaleX(0); }
-      40%, 100% { transform: scaleX(1); }
+      0%, 33.333333% { transform: scaleX(0); }
+      34.285714%, 100% { transform: scaleX(1); }
     }
 
-    .erase { animation: erase 18s infinite ease-out; }
+    .erase { animation: erase 21s infinite ease-out; }
     @keyframes erase {
-      0%, 40.555556% { opacity: 1; }
-      41.388889%, 100% { opacity: 0; }
+      0%, 34.761905% { opacity: 1; }
+      35.47619%, 100% { opacity: 0; }
     }
 
-    .flag-in { animation: flag-in 18s infinite ease-out; }
+    .flag-in { animation: flag-in 21s infinite ease-out; }
     @keyframes flag-in {
-      0%, 41.222222% { opacity: 0; }
-      41.888889%, 100% { opacity: 1; }
+      0%, 35.333333% { opacity: 0; }
+      35.904762%, 100% { opacity: 1; }
     }
 
     /* The clip and the caret share the same 35 advances of 14.5 px. */
 
-    .typing { animation: typing 18s infinite steps(35, end); }
+    .typing { animation: typing 21s infinite steps(35, end); }
     @keyframes typing {
-      0%, 41.666667% { transform: translateX(0); }
-      49.444444%, 100% { transform: translateX(507.5px); }
+      0%, 35.714286% { transform: translateX(0); }
+      42.380952%, 100% { transform: translateX(507.5px); }
     }
 
-    .check-in { animation: check-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .check-in { animation: check-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes check-in {
-      0%, 52.777778% { transform: scale(.9); }
-      53.888889%, 100% { transform: none; }
+      0%, 45.238095% { transform: scale(.9); }
+      46.190476%, 100% { transform: none; }
     }
 
     /* Start at 9.72 s, then advance one row every 300 ms. */
-    .filename { animation: brighten 18s var(--delay) infinite ease-out; }
+    .filename { animation: brighten 21s var(--delay) infinite ease-out; }
     @keyframes brighten {
-      0%, 54% { fill: #9CA3AF; }
-      55%, 100% { fill: #fff; }
+      0%, 46.285714% { fill: #9CA3AF; }
+      47.142857%, 100% { fill: #fff; }
     }
 
     .leader {
@@ -253,10 +253,10 @@
       stroke-linecap: round;
       stroke-dasharray: 1 9;
     }
-    .match-in { animation: match-in 18s var(--delay) infinite ease-out; }
+    .match-in { animation: match-in 21s var(--delay) infinite ease-out; }
     @keyframes match-in {
-      0%, 54% { opacity: 0; }
-      55%, 100% { opacity: 1; }
+      0%, 46.285714% { opacity: 0; }
+      47.142857%, 100% { opacity: 1; }
     }
 
     .tick {
@@ -266,85 +266,162 @@
       stroke-linecap: round;
       stroke-linejoin: round;
       stroke-dasharray: 100;
-      animation: tick 18s var(--delay) infinite ease-out;
+      animation: tick 21s var(--delay) infinite ease-out;
     }
     @keyframes tick {
-      0%, 54% { stroke-dashoffset: 100; }
-      55.333333%, 100% { stroke-dashoffset: 0; }
+      0%, 46.285714% { stroke-dashoffset: 100; }
+      47.428571%, 100% { stroke-dashoffset: 0; }
     }
 
-    .check-summary { animation: check-summary 18s infinite ease-out; }
+    .check-summary { animation: check-summary 21s infinite ease-out; }
     @keyframes check-summary {
-      0%, 60.777778% { opacity: 0; }
-      61.888889%, 100% { opacity: 1; }
+      0%, 52.095238% { opacity: 0; }
+      53.047619%, 100% { opacity: 1; }
     }
 
-    .compile-in { animation: compile-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .compile-in { animation: compile-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes compile-in {
-      0%, 64.444444% { transform: translateY(14px) scale(.94); }
-      65.222222%, 100% { transform: none; }
+      0%, 55.238095% { transform: translateY(14px) scale(.94); }
+      55.904762%, 100% { transform: none; }
     }
 
-    .drop { animation: drop 18s infinite ease-in; }
+    .drop { animation: drop 21s infinite ease-in; }
     @keyframes drop {
-      0%, 64.444444% { transform: translateY(-88px); }
-      65.377778% { transform: translateY(9px); animation-timing-function: ease-out; }
-      65.883333% { transform: translateY(-4px); animation-timing-function: ease-in-out; }
-      66.466667%, 100% { transform: none; }
+      0%, 55.238095% { transform: translateY(-88px); }
+      56.038095% { transform: translateY(9px); animation-timing-function: ease-out; }
+      56.471429% { transform: translateY(-4px); animation-timing-function: ease-in-out; }
+      56.971429%, 100% { transform: none; }
     }
 
-    .password-in { animation: password-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .password-in { animation: password-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes password-in {
-      0%, 72.222222% { transform: scale(.91); }
-      73.111111%, 100% { transform: none; }
+      0%, 61.904762% { transform: scale(.91); }
+      62.666667%, 100% { transform: none; }
     }
 
-    .coauthor-in { animation: coauthor-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .coauthor-in { animation: coauthor-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes coauthor-in {
-      0%, 77.777778% { transform: translateY(20px); }
-      78.722222%, 100% { transform: none; }
+      0%, 66.666667% { transform: translateY(20px); }
+      67.47619%, 100% { transform: none; }
     }
 
-    .verified-in { animation: verified-in 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .verified-in { animation: verified-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes verified-in {
-      0%, 83.333333% { transform: scale(.91); }
-      84.333333%, 100% { transform: none; }
+      0%, 71.428571% { transform: scale(.91); }
+      72.285714%, 100% { transform: none; }
     }
 
-    .wordmark {
-      transform-origin: 480px 236px;
-      animation: initials-in 18s infinite cubic-bezier(.16, 1, .3, 1);
-    }
+    /* The face and initials enter together, then hold until the name expands. */
+    .face, .wordmark { animation: initials-in 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes initials-in {
-      0%, 88.888889% { opacity: 0; transform: scale(.72); }
-      90.222222%, 100% { opacity: 1; transform: scale(1); }
+      0%, 76.190476% { opacity: 0; transform: scale(.78); }
+      77.619048%, 100% { opacity: 1; transform: scale(1); }
     }
 
-    /* Each white suffix grows from its moving initial between 16.4 and 17 s. */
-    .wordmark .accent, .wordmark .suffix {
-      animation: expand-name 18s infinite cubic-bezier(.4, 0, .2, 1);
+    /* Turn the head and shift the features on the same beat. Each eye
+       narrows around its own center only when it is on the far side. */
+    .head, .features, .left-eye, .right-eye {
+      --travel: 0px;
+      --left: 1;
+      --right: 1;
+      animation: turn 21s infinite ease-in-out;
     }
-    .wordmark .suffix { --start-opacity: 0; --start-scale: 0; }
+    .head { --travel: 3px; --left: .85; --right: .85; }
+    .features { --travel: 4px; }
+    .left-eye { transform-origin: -23.5px 0; --left: .7; }
+    .right-eye { transform-origin: 23.5px 0; --right: .7; }
+    @keyframes turn {
+      0%, 79.047619% { transform: none; }
+      81.333333%, 82% {
+        transform: translateX(calc(-1 * var(--travel))) scaleX(var(--left));
+        animation-timing-function: cubic-bezier(.42, 0, 1, 1);
+      }
+      83.904762% {
+        transform: translateX(0) scaleX(1);
+        animation-timing-function: cubic-bezier(0, 0, .58, 1);
+      }
+      85.809524%, 86.476190% {
+        transform: translateX(var(--travel)) scaleX(var(--right));
+      }
+      88.571429%, 100% { transform: none; }
+    }
+
+    .eyes { animation: eye-blink 21s infinite ease-in-out; }
+    @keyframes eye-blink {
+      0%, 81.142857%, 82%, 85.619048%, 86.476190%, 100% { transform: scaleY(1); }
+      81.523810%, 86% { transform: scaleY(.13); }
+    }
+
+    .tilt { animation: tilt 21s infinite ease-in-out; }
+    @keyframes tilt {
+      0%, 90% { transform: rotate(0); }
+      91.714286%, 92.571429% { transform: rotate(-7deg); }
+      94.761905%, 100% { transform: rotate(0); }
+    }
+    .wink { animation: wink 21s infinite ease-in-out; }
+    @keyframes wink {
+      0%, 90%, 91.714286%, 100% { transform: scaleY(1); }
+      90.666667% { transform: scaleY(.13); }
+    }
+
+    /* Bend the same square-capped stroke from an open eye into the prompt. */
+    @supports (d: path("M0 0 L1 1")) {
+      .chevron { animation: bend-eye 21s infinite ease-in-out; }
+      @keyframes bend-eye {
+        0%, 90% {
+          d: path("M9.5 9.75 L9.5 16 L9.5 22.25");
+          stroke-width: 19.5;
+        }
+        90.666667% {
+          d: path("M8 8 L12.5 16 L8 24");
+          stroke-width: 11.5;
+        }
+        91.714286%, 100% {
+          d: path("M3.5 3.75 L15.25 15.5 L3.5 27.25");
+          stroke-width: 5;
+        }
+      }
+    }
+
+    /* Without CSS path interpolation, crossfade at the closed part of the wink. */
+    .open-eye { display: none; }
+    @supports not (d: path("M0 0 L1 1")) {
+      .open-eye { display: inline; animation: close-eye 21s infinite ease-in-out; }
+      .chevron { animation: reveal-prompt 21s infinite ease-in-out; }
+      @keyframes close-eye {
+        0%, 90.476190% { opacity: 1; }
+        91.047619%, 100% { opacity: 0; }
+      }
+      @keyframes reveal-prompt {
+        0%, 90.285714% { opacity: 0; }
+        90.666667%, 100% { opacity: 1; }
+      }
+    }
+
+    /* Each white suffix grows from the right edge of its moving initial. */
+    .wordmark .accent, .wordmark .suffix {
+      animation: expand-name 21s infinite cubic-bezier(.45, 0, .2, 1);
+    }
+    .wordmark .suffix { --start-opacity: 0; --start-scale: 0; text-anchor: start; }
     @keyframes expand-name {
-      0%, 91.111111% {
+      0%, 79.523810% {
         opacity: var(--start-opacity, 1);
         transform: translateX(var(--shift)) scale(var(--start-scale, 1));
       }
-      94.444444%, 100% { opacity: 1; transform: translateX(0) scale(1); }
+      85.714286%, 100% { opacity: 1; transform: translateX(0) scale(1); }
     }
 
-    .underline { animation: underline 18s infinite ease-out; }
+    .underline { animation: underline 21s infinite ease-out; }
     @keyframes underline {
-      0%, 94.444444% { transform: scaleX(0); }
-      96.555556%, 100% { transform: scaleX(1); }
+      0%, 85.714286% { transform: scaleX(0); }
+      87.714286%, 100% { transform: scaleX(1); }
     }
 
-    .subtitle { animation: subtitle 18s infinite cubic-bezier(.16, 1, .3, 1); }
+    .subtitle { animation: subtitle 21s infinite cubic-bezier(.16, 1, .3, 1); }
     @keyframes subtitle {
-      0%, 95.166667% { opacity: 0; transform: translateY(10px); }
-      96.388889%, 100% { opacity: 1; transform: none; }
+      0%, 86.190476% { opacity: 0; transform: translateY(10px); }
+      88.095238%, 100% { opacity: 1; transform: none; }
     }
-
   </style>
 
   <defs>
@@ -529,47 +606,64 @@
     </g>
   </g>
   <g class="scene headline" id="verified" transform="translate(480 270)">
-    <g class="verified-in"><text font-size="77" y="21">Verified byte by byte.</text></g>
+    <g class="verified-in" font-size="86">
+      <text y="-14">No Overleaf</text>
+      <text y="76">Premium needed.</text>
+    </g>
   </g>
 
-  <!-- 16 to 18 s. This is also the static view for reduced motion. -->
+  <!-- 16 to 21 s. The prompt uses the same 66 by 32 grid as logo.svg. -->
   <g class="scene" id="end" text-anchor="middle">
-    <g class="wordmark mono" font-size="70" font-weight="700" aria-label="overleaf-agent-sync">
-      <g style="--shift: 316px">
-        <text class="accent" x="120" y="255">o</text>
-        <g class="suffix" style="transform-origin: 140px 236px">
-          <text x="160" y="255">v</text>
-          <text x="200" y="255">e</text>
-          <text x="240" y="255">r</text>
-          <text x="280" y="255">l</text>
-          <text x="320" y="255">e</text>
-          <text x="360" y="255">a</text>
-          <text x="400" y="255">f</text>
-          <text x="440" y="255">-</text>
-        </g>
-      </g>
-      <g style="--shift: -4px">
-        <text class="accent" x="480" y="255">a</text>
-        <g class="suffix" style="transform-origin: 500px 236px">
-          <text x="520" y="255">g</text>
-          <text x="560" y="255">e</text>
-          <text x="600" y="255">n</text>
-          <text x="640" y="255">t</text>
-          <text x="680" y="255">-</text>
-        </g>
-      </g>
-      <g style="--shift: -204px">
-        <text class="accent" x="720" y="255">s</text>
-        <g class="suffix" style="transform-origin: 740px 236px">
-          <text x="760" y="255">y</text>
-          <text x="800" y="255">n</text>
-          <text x="840" y="255">c</text>
+    <g transform="translate(480 184) scale(1.875)">
+      <g class="face">
+        <g class="tilt">
+          <g class="head">
+            <g class="features">
+              <g class="eyes">
+                <g class="left-eye">
+                  <g class="wink">
+                    <g transform="translate(-33 -16)">
+                      <rect class="open-eye" x="-.25" width="19.5" height="32"/>
+                      <path class="chevron" d="M3.5 3.75 L15.25 15.5 L3.5 27.25" fill="none" stroke="#fff"
+                            stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+                    </g>
+                  </g>
+                </g>
+                <rect class="right-eye accent" x="13.75" y="-16" width="19.5" height="32"/>
+              </g>
+              <rect x="-11.5" y="11" width="17.75" height="5"/>
+            </g>
+          </g>
         </g>
       </g>
     </g>
-    <g transform="translate(108 284)">
-      <rect class="underline accent" width="744" height="4" rx="2"/>
+
+    <!-- 19 cells of 38 px, centered both as initials and as the full name. -->
+    <g transform="translate(480 274)">
+      <g class="wordmark mono" font-size="60" font-weight="700" aria-label="overleaf-agent-sync">
+        <g style="--shift: 304px">
+          <text class="accent" x="-342" y="16" textLength="38" lengthAdjust="spacingAndGlyphs">o</text>
+          <g class="suffix" style="transform-origin: -323px 0">
+            <text x="-323" y="16" textLength="304" lengthAdjust="spacingAndGlyphs">verleaf-</text>
+          </g>
+        </g>
+        <g style="--shift: 0px">
+          <text class="accent" y="16" textLength="38" lengthAdjust="spacingAndGlyphs">a</text>
+          <g class="suffix" style="transform-origin: 19px 0">
+            <text x="19" y="16" textLength="190" lengthAdjust="spacingAndGlyphs">gent-</text>
+          </g>
+        </g>
+        <g style="--shift: -190px">
+          <text class="accent" x="228" y="16" textLength="38" lengthAdjust="spacingAndGlyphs">s</text>
+          <g class="suffix" style="transform-origin: 247px 0">
+            <text x="247" y="16" textLength="114" lengthAdjust="spacingAndGlyphs">ync</text>
+          </g>
+        </g>
+      </g>
     </g>
-    <text class="subtitle secondary" x="480" y="352" font-size="32" font-weight="500">Works with Antigravity, Codex and more.</text>
+    <g transform="translate(480 321)">
+      <rect class="underline accent" x="-361" width="722" height="4" rx="2"/>
+    </g>
+    <text class="subtitle secondary" x="480" y="379" font-size="32" font-weight="500">Works with Antigravity, Codex and more.</text>
   </g>
 </svg>

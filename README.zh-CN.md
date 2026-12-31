@@ -78,7 +78,9 @@ overleaf-agent-sync copy    <project> --name "test copy"
 overleaf-agent-sync read    <project> [--watch] [--zh-pdf]  # 阅读页：http://localhost:8770
 ```
 
-阅读页需要先运行一次 `npm install --prefix reader`，详见 [reader/README.md](reader/README.md)。
+阅读页（oas Desk）需要先运行一次 `npm install --prefix reader`，详见 [reader/README.md](reader/README.md)。
+
+<p align="center"><img src="assets/reader-demo.svg" width="760" alt="oas Desk：英文、中文或中英对照阅读，实时跟随合作者修改，审阅助手的改动，生成中文 PDF"></p>
 
 选项：`--server <url>` 用于自建的 Overleaf（默认 `https://www.overleaf.com`）；`--browser <path>` 指定 `login` 用哪个浏览器（否则自动查找，也可用环境变量 `OAS_BROWSER`）；`--vscdb <path>` 用于自动找不到插件登录的情况。
 

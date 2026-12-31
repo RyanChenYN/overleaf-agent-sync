@@ -3,7 +3,7 @@
 //
 //   node build.js --src <en project dir> --out <compile output dir> --main <main.tex>
 //                 --cache <zh-cache.json> --data <paper.json>
-//                 [--prev <older en project dir> --prev-label <name>] [--notes <notes.json>]
+//                 [--notes <notes.json>]
 //                 [--seed-zh <zh project dir>]   (fill the cache from an existing translation)
 //                 [--proposals <proposals.json>] (pending edits, shown for review on the page)
 //
@@ -260,16 +260,7 @@ function main() {
     console.log(`seeded ${added} of ${blocks.length} blocks from ${args['seed-zh']}`);
   }
 
-  // previous version (for change marks)
-  let prevPairs = null, prevBlocks = null;
-  if (args.prev) {
-    prevBlocks = L.splitBlocks(L.readLines(args.prev, main));
-    prevBlocks.forEach(b => { b.id = blockId(b); });
-    prevPairs = align(blocks, prevBlocks);
-  }
-
   const conv = { en: new Converter({ labels: aux.labels, cites: aux.cites, lang: 'en' }), zh: new Converter({ labels: aux.labels, cites: aux.cites, lang: 'zh' }) };
-  const prevConv = { en: new Converter({ labels: aux.labels, cites: aux.cites, lang: 'en' }), zh: new Converter({ labels: aux.labels, cites: aux.cites, lang: 'zh' }) };
 
   // float crops
   const size = pageSize(path.join(outDir, 'output.pdf'));
@@ -315,25 +306,8 @@ function main() {
     else { entry.zh = null; pending++; }
     entry.status = zhSrc ? 'translated' : 'pending';
 
-    if (prevPairs) {
-      const j = prevPairs[bi];
-      if (j === null) entry.change = { type: 'added' };
-      else if (prevBlocks[j].id !== b.id) {
-        const oldEn = render('en', prevBlocks[j].src, prevConv.en);
-        const d = diffHtml(oldEn, entry.en);
-        if (d) {
-          entry.change = { type: 'modified', enDiff: d };
-          const oldZh = cache[prevBlocks[j].id] && cache[prevBlocks[j].id].zh;
-          if (oldZh && zhSrc) { const dz = diffHtml(render('zh', oldZh, prevConv.zh), entry.zh); if (dz) entry.change.zhDiff = dz; }
-        }
-      }
-    }
     if (notes[b.id]) entry.note = notes[b.id];
     out.push(entry);
-  }
-  if (prevPairs) {
-    const used = new Set(prevPairs.filter(j => j !== null));
-    prevBlocks.forEach((p, j) => { if (!used.has(j) && p.kind !== 'heading') console.log('removed block from previous version:', p.file, p.from); });
   }
 
   const refs = R.parseBbl(fs.readFileSync(path.join(outDir, 'output.bbl'), 'utf8'), new Converter({ labels: aux.labels, cites: aux.cites, lang: 'en' }))
@@ -364,7 +338,6 @@ function main() {
     title: conv.en.inline(title),
     titleZh: cache.__title ? cache.__title.zh : null,
     builtAt: new Date().toISOString(),
-    prevLabel: args['prev-label'] || null,
     page: size,
     pdf: 'output.pdf',
     macros: macros(preamble),
@@ -380,7 +353,7 @@ function main() {
   if (!cache.__title) todo.unshift({ id: '__title', kind: 'title', en: title });
   fs.writeFileSync(path.join(path.dirname(args.data), 'pending.json'), JSON.stringify(todo, null, 1));
   const missing = new Set([...conv.en.missing, ...conv.zh.missing]);
-  console.log(`blocks ${out.length}, translated ${out.length - pending}, pending ${pending}, changes ${out.filter(b => b.change).length}, refs ${refs.length}`);
+  console.log(`blocks ${out.length}, translated ${out.length - pending}, pending ${pending}, refs ${refs.length}`);
   if (missing.size) console.log('unresolved:', [...missing].slice(0, 20).join(' '));
 }
 

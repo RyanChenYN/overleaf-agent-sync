@@ -1,9 +1,12 @@
 import { element, math, notice } from './paper.js';
 
+const marksToggle = document.querySelector('#marks-toggle');
 const toggle = document.querySelector('#review-toggle');
+const countBadge = toggle.querySelector('span');
 const panel = document.querySelector('#proposals');
 const list = document.querySelector('#proposal-list');
 const handoffButton = document.querySelector('#handoff');
+const more = document.querySelector('#more-handoff');
 const copy = document.querySelector('#copy-handoff');
 const statusLine = document.querySelector('#submit-status');
 const popup = document.querySelector('#proposal-popover');
@@ -11,12 +14,50 @@ const labels = {
   pending: '待审', accept: '已接受', reject: '已拒绝',
   conflict: '冲突', applied: '已写入 Overleaf'
 };
+const symbols = { accept: '✓', reject: '✕' };
 const items = new Map();
 const drafts = new Map();
 const saving = new Set();
 let decisions = {}, guides = [], submission = { seq: 0, handled: 0 };
 let submittedWork, readVersion = 0, reading = false, refreshNeeded = false;
 let view, macros, anchor, hideTimer, flashTimer;
+let marksVisible = true;
+try { marksVisible = localStorage.getItem('reader.marks') !== 'false'; } catch {}
+
+function updateMarks() {
+  marksToggle.setAttribute('aria-pressed', marksVisible);
+  marksToggle.title = marksVisible ? '隐藏改动标记' : '显示改动标记';
+  document.querySelector('article').classList.toggle('marks-hidden', !marksVisible);
+  for (const { marks, p, status, waiting } of items.values()) {
+    for (const mark of marks) {
+      mark.dataset.state = status;
+      if (!marksVisible) {
+        for (const attr of ['tabindex', 'role', 'aria-haspopup', 'aria-expanded', 'aria-label']) {
+          mark.removeAttribute(attr);
+        }
+        continue;
+      }
+      const badge = mark.querySelector('.prop-badge');
+      badge.dataset.number = p.id + (waiting ? ' …' : symbols[status] || '');
+      if (waiting) badge.title = '等待助手处理指导';
+      else badge.removeAttribute('title');
+      mark.tabIndex = 0;
+      mark.setAttribute('role', 'button');
+      mark.setAttribute('aria-haspopup', 'dialog');
+      mark.setAttribute('aria-expanded', mark === anchor);
+      mark.setAttribute('aria-label', '改动 #' + p.id + '，' + (badge.title || labels[status]));
+    }
+  }
+}
+
+function showMarks(visible) {
+  if (marksVisible === visible) return;
+  if (!visible) closePopup();
+  marksVisible = visible;
+  updateMarks();
+  try { localStorage.setItem('reader.marks', visible); } catch {}
+}
+marksToggle.onclick = () => showMarks(!marksVisible);
 
 // Treat legacy rewrite requests as instructions without changing the saved record.
 function currentTask(p) {
@@ -127,6 +168,12 @@ function handoff(work) {
 
 handoffButton.onclick = () => save('submit', {});
 
+function showMenu(open) {
+  copy.hidden = !open;
+  more.setAttribute('aria-expanded', open);
+}
+more.onclick = () => showMenu(copy.hidden);
+
 function updateHandoff() {
   const { seq, handled, at, handledAt } = submission;
   const processing = seq > handled;
@@ -138,7 +185,6 @@ function updateHandoff() {
   copy.disabled = saving.size > 0 || !work.length;
   handoffButton.disabled = copy.disabled || (processing && JSON.stringify(work) === submittedWork);
   toggle.classList.toggle('processing', processing);
-  toggle.title = processing ? '助手处理中…' : '';
   const time = new Date(processing ? at : handledAt || at);
   const stamp = Number.isNaN(time.getTime()) ? '' : '（' + time.toTimeString().slice(0, 5) + '）';
   statusLine.textContent = !seq ? '' : processing ? '已提交' + stamp + '，助手处理中…' : '助手已处理' + stamp;
@@ -147,6 +193,8 @@ function updateHandoff() {
 }
 
 copy.onclick = async () => {
+  showMenu(false);
+  more.focus();
   const text = handoff(currentWork());
   if (!text) return;
   try {
@@ -172,19 +220,23 @@ function action(label, style, handler) {
 
 function showGuides(item) {
   const box = item.card.querySelector('.guides');
-  const entries = guides.filter(g => g.id === item.p.id);
+  const entries = guides.filter(g => Number(g.id) === Number(item.p.id));
   const content = JSON.stringify(entries);
   if (item.guideContent !== content) {
     item.guideContent = content;
     box.replaceChildren();
     for (const g of entries) {
       const row = element('div', 'instruction');
-      row.append(element('div', '', '指导：' + g.text));
+      const message = element('div', '', '指导：' + g.text);
+      message.title = g.text;
+      row.append(message);
       if (g.done) {
-        row.append(element('div', 'reply', '助手：' + (g.reply || '已处理')));
+        const reply = element('div', 'reply', '助手：' + (g.reply || '已处理'));
+        reply.title = reply.textContent;
+        row.append(reply);
       } else {
-        row.append(element('span', 'waiting', '等待助手处理'),
-          action('撤回', 'withdraw', () => save('guide', { gid: g.gid, remove: true }, item)));
+        if (!item.card.classList.contains('panel-card')) row.append(element('span', 'waiting', '等待助手处理'));
+        row.append(action('撤回', 'withdraw', () => save('guide', { gid: g.gid, remove: true }, item)));
       }
       box.append(row);
     }
@@ -192,14 +244,14 @@ function showGuides(item) {
   for (const button of box.querySelectorAll('button')) button.disabled = saving.has(item.p.id);
 }
 
-function actions(item, status) {
-  const { p, key, card } = item;
+function actions(item) {
+  const { p, key, card, status, waiting } = item;
+  if (symbols[status]) {
+    card.querySelector('.decision-undo').disabled = saving.has(p.id);
+    return;
+  }
   const controls = card.querySelector('fieldset');
   controls.disabled = saving.has(p.id);
-  if (card.dataset.state !== status) {
-    card.dataset.state = status;
-    card.querySelector('.chip').textContent = labels[status];
-  }
   const feedback = card.querySelector('.current-feedback');
   const comment = currentTask(p)?.text;
   feedback.hidden = !comment;
@@ -207,8 +259,10 @@ function actions(item, status) {
   showGuides(item);
 
   const draft = drafts.get(key);
-  // Keep the editor and its selection across live updates, even if the decision changes.
-  const mode = draft ? 'guide' : 'actions-' + status;
+  // While an instruction for this version waits for the agent, accepting or rejecting
+  // the version it is about to replace makes no sense, so only 指导 stays.
+  // Keep the editor and its selection across refreshes of the same card.
+  const mode = draft ? 'guide' : 'actions-' + status + (waiting ? '-waiting' : '');
   if (controls.dataset.mode === mode) return;
   controls.dataset.mode = mode;
   controls.replaceChildren();
@@ -216,20 +270,16 @@ function actions(item, status) {
   function edit(open) {
     if (open) drafts.set(key, { text: '' });
     else drafts.delete(key);
-    actions(item, state(p));
+    actions(item);
     position();
     controls.querySelector(open ? 'textarea' : '.guide')?.focus();
   }
   if (!draft) {
-    if (status === 'pending') {
+    if (status === 'pending' && !waiting) {
       controls.append(
         action('接受', 'primary', () => decide(item, 'accept')),
         action('拒绝', '', () => decide(item, 'reject'))
       );
-    } else if (status === 'accept' || status === 'reject') {
-      const undo = action('退回', '', () => decide(item, 'clear'));
-      undo.title = '撤回这条决定，回到待审';
-      controls.append(undo);
     }
     controls.append(action('指导', 'guide', () => edit(true)));
     return;
@@ -253,148 +303,160 @@ function actions(item, status) {
   controls.append(input, send, action('取消', '', () => edit(false)));
 }
 
-// Treat math and links as single objects, even inside emphasis or a change.
-function sentenceText(node) {
-  if (node.nodeType === Node.TEXT_NODE) return node.data;
-  if (node.matches?.('.m, .md, a')) return '\uFFFC';
-  return Array.from(node.childNodes, sentenceText).join('');
+// Ignore formatting boundaries, but never pair edits across unchanged content.
+function isReplacement(before, after) {
+  if (!before.matches('del') || !after?.matches('ins')) return false;
+  const gap = document.createRange();
+  gap.setStartAfter(before);
+  gap.setEndBefore(after);
+  return !gap.toString().trim() && !gap.cloneContents().querySelector('[data-tex], br');
 }
 
-// Split only top-level text. Keep each inline subtree intact.
-function excerpt(full) {
-  if (!full.querySelector('ins, del')) return null;
-  const short = full.cloneNode(false);
-  const sentence = document.createDocumentFragment();
-  let omitted = false;
-  let inGap = false;
-  function finish() {
-    if (sentence.querySelector('ins, del')) {
-      short.append(sentence);
-      inGap = false;
-      return;
-    }
-    if (!inGap && (sentence.childElementCount || sentence.textContent.trim())) {
-      const space = short.hasChildNodes() && /^\s/.test(sentence.textContent);
-      short.append(space ? ' …' : '…');
-      omitted = true;
-      inGap = true;
-    }
-    sentence.replaceChildren();
+// In “与…一致” → “复现…”, show the two predicates together. Leave the
+// preposition in the full inline diff, and never consume a separate replacement.
+function isSplitPredicate(before, after, tail, following) {
+  const object = after.nextSibling;
+  return tail?.matches('del') && /^[与跟同]$/.test(before.textContent) && object?.nodeType === Node.TEXT_NODE &&
+    /^\p{Script=Han}+$/u.test(object.data) && object.nextSibling === tail &&
+    /^(一致|相符|相同|匹配|对应)$/.test(tail.textContent) &&
+    !isReplacement(tail, following);
+}
+
+function changeSummary(html, lang) {
+  if (!html) return null;
+  const source = element('template');
+  source.innerHTML = html;
+  const edits = [...source.content.querySelectorAll('del, ins')].filter(node =>
+    node.textContent.trim() || node.querySelector('[data-tex]'));
+  if (!edits.length) return null;
+
+  const summary = element('div', 'change-summary');
+  summary.lang = lang;
+  for (const edit of edits) {
+    if (edit.firstChild?.nodeType === Node.TEXT_NODE) edit.firstChild.data = edit.firstChild.data.trimStart();
+    if (edit.lastChild?.nodeType === Node.TEXT_NODE) edit.lastChild.data = edit.lastChild.data.trimEnd();
   }
-
-  const end = /[。？！；]|[.?!](?=\s)/g;
-  for (const node of full.childNodes) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      let start = 0;
-      for (const match of node.data.matchAll(end)) {
-        sentence.append(node.data.slice(start, match.index + 1));
-        finish();
-        start = match.index + 1;
-      }
-      sentence.append(node.data.slice(start));
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      sentence.append(node.cloneNode(true));
-      // Allow a boundary at a closing tag, as in <strong>Intro.</strong> Text.
-      const space = /^\s/.test(node.nextSibling?.nodeValue || '');
-      const text = sentenceText(node) + (space ? ' ' : '');
-      for (const match of text.matchAll(end)) {
-        if (!text.slice(match.index + 1).trim()) finish();
-        else if (!node.matches('ins, del')) return null;
-      }
-    } else return null;
-  }
-  finish();
-  return omitted ? short : null;
-}
-
-function appendDiff(card, lang, html) {
-  const full = element('div', 'proposal-diff');
-  full.lang = lang;
-  full.innerHTML = html;
-  for (const node of full.querySelectorAll('[id]')) node.removeAttribute('id');
-  const short = excerpt(full);
-  card.append(short || full);
-  if (!short) return;
-
-  let rendered = false;
-  const expand = action('展开全文', 'expand-diff', () => {
-    const opening = short.isConnected;
-    if (opening && !rendered) {
-      math(full, macros);
-      rendered = true;
+  for (let i = 0; i < edits.length; i++) {
+    let before = edits[i];
+    const after = edits[i + 1];
+    if (summary.childElementCount) summary.append(lang === 'zh' ? '，' : ', ');
+    if (!isReplacement(before, after)) {
+      summary.append(before);
+      continue;
     }
-    if (opening) short.replaceWith(full);
-    else full.replaceWith(short);
-    expand.textContent = opening ? '收起' : '展开全文';
-    expand.setAttribute('aria-expanded', opening);
-  });
-  expand.setAttribute('aria-expanded', 'false');
-  card.append(expand);
+    i++;
+    if (lang === 'zh' && isSplitPredicate(before, after, edits[i + 1], edits[i + 2])) {
+      before = edits[++i];
+    }
+    summary.append(before, ' → ', after);
+  }
+  for (const node of summary.querySelectorAll('[id]')) node.removeAttribute('id');
+  math(summary, macros);
+  return summary;
 }
 
-function makeCard(item, full) {
-  const { p, location } = item;
+function makeCard(item, inPanel) {
+  const { p, location, status } = item;
+  const symbol = symbols[status];
   const card = element('section', 'review-card');
+  card.dataset.state = status;
+  card.classList.toggle('panel-card', inPanel);
+  item.card = card;
   const line = element('div', 'review-line');
-  const title = '#' + p.id + ' · 第 ' + p.rev + ' 版';
-  line.append(element('strong', '', title), element('span', 'chip'));
+  line.append(element('span', 'proposal-id', '#' + p.id));
   card.append(line);
-  if (full && location) {
-    const section = location.sections.at(-1);
-    const jump = action('', 'section-link', () => reveal(item));
-    if (section) jump.innerHTML = [section.num, view === 'en' ? section.en : section.zh].filter(Boolean).join(' ');
-    else jump.textContent = '查看原文';
-    jump.setAttribute('aria-label', '定位改动 #' + p.id);
-    line.append(jump);
+
+  if (symbol) {
+    card.classList.add('decided');
+    line.append(element('span', 'decision-status', symbol + ' ' + labels[status]));
+  }
+  const section = location?.sections.at(-1);
+  if (inPanel ? location : section && !symbol) {
+    const title = inPanel ? action('', 'section-link', () => reveal(item)) : element('span', 'section-name');
+    if (section) title.innerHTML = view === 'en' ? section.en : section.zh;
+    else title.textContent = '查看原文';
+    if (inPanel) title.title = '定位改动 #' + p.id;
+    for (const node of title.querySelectorAll('[id]')) node.removeAttribute('id');
+    math(title, macros);
+    line.append(title);
+  }
+  if (symbol) {
+    const undo = action('撤回', 'decision-undo withdraw', () => decide(item, 'clear'));
+    undo.title = '撤回这条决定，回到待审';
+    line.append(undo);
+    actions(item);
+    return card;
+  }
+
+  if (p.rev > 1) line.append(element('span', 'revision', '第 ' + p.rev + ' 版'));
+  if (inPanel && location) {
     card.classList.add('jumpable');
     card.onclick = event => {
-      if (!event.target.closest('a,button,fieldset,.guides') && getSelection().isCollapsed) reveal(item);
+      if (event.target.closest('a,button,textarea,.guides') || !getSelection().isCollapsed) return;
+      reveal(item);
     };
   }
-  card.append(element('div', 'explanation', p.reason));
+  const reason = element('div', 'explanation', p.reason);
+  reason.title = p.reason || '';
+  card.append(reason);
+  const summary = (view !== 'en' && changeSummary(p.zhDiff, 'zh')) || changeSummary(p.enDiff, 'en');
+  if (summary) card.append(summary);
   if (p.conflict && !p.applied) card.append(element('div', 'conflict', p.conflict));
   for (const old of p.history || []) {
     card.append(element('div', 'feedback', '第 ' + old.rev + ' 版意见：' + old.comment));
   }
   card.append(element('div', 'instruction current-feedback'), element('div', 'guides'), element('fieldset'));
-  item.card = card;
   item.guideContent = null;
-  actions(item, state(p));
-  if (full) {
-    for (const node of line.querySelectorAll('[id]')) node.removeAttribute('id');
-    if (p.enDiff && (view !== 'zh' || !p.zhDiff)) appendDiff(card, 'en', p.enDiff);
-    if (p.zhDiff && view !== 'en') appendDiff(card, 'zh', p.zhDiff);
-    math(card, macros);
-  }
+  actions(item);
   return card;
 }
 
+function orderPanel() {
+  // Keep the cards themselves (including open editors) across live updates.
+  const cards = Array.from(items.values(), item => item.card).filter(card => card.parentNode === list);
+  const decided = card => Number(!!symbols[card.dataset.state]);
+  cards.sort((a, b) => decided(a) - decided(b));
+  let next = list.querySelector(':scope > details');
+  for (const card of cards.reverse()) {
+    if (card.nextElementSibling !== next) {
+      if (list.moveBefore) list.moveBefore(card, next);
+      else list.insertBefore(card, next);
+    }
+    next = card;
+  }
+}
+
 function sync() {
-  const counts = Object.fromEntries(Object.keys(labels).map(key => [key, 0]));
+  let count = 0;
   const pending = new Set();
   for (const item of items.values()) {
-    const { p, marks, location, card } = item;
-    const status = state(p);
-    counts[status]++;
+    const { p, location, card } = item;
+    const waiting = !p.applied && !p.conflict && guides.some(g =>
+      !g.done && Number(g.id) === Number(p.id) && Number(g.rev) === Number(p.rev));
+    const status = waiting ? 'pending' : state(p);
+    item.status = status;
+    item.waiting = waiting;
     if (status === 'pending') {
+      count++;
       for (const section of location?.sections || []) pending.add(section);
     }
-    for (const mark of marks) {
-      mark.dataset.state = status;
-      mark.setAttribute('aria-label', '改动 #' + p.id + '，' + labels[status]);
-    }
-    if (card) actions(item, status);
+    if (!card) continue;
+    if (card.dataset.state === status) actions(item);
+    else card.replaceWith(makeCard(item, card.classList.contains('panel-card')));
   }
+  updateMarks();
+  if (!panel.hidden) orderPanel();
   for (const dot of document.querySelectorAll('.proposal-dot')) dot.remove();
   for (const section of pending) {
     const dot = element('i', 'dot proposal-dot');
     dot.title = '有待审改动';
     section.link.append(dot);
   }
-  toggle.querySelector('span').textContent = counts.pending;
-  document.querySelector('#totals').textContent = Object.entries(counts)
-    .map(([key, n]) => (key === 'applied' ? '已写入' : labels[key]) + ' ' + n)
-    .concat('指导 ' + guides.filter(g => !g.done).length).join(' · ');
+  countBadge.textContent = count;
+  countBadge.hidden = !count;
+  document.querySelector('#pending-count').textContent = count;
+  const waiting = guides.filter(g => !g.done).length;
+  document.querySelector('#waiting-guides').textContent = waiting ? '指导 ' + waiting + ' 条等待助手' : '';
   updateHandoff();
   position();
 }
@@ -402,6 +464,7 @@ function sync() {
 function showPanel(open) {
   closePopup();
   if (!open) {
+    showMenu(false);
     for (const item of items.values()) item.card = null;
     list.replaceChildren();
   }
@@ -409,16 +472,23 @@ function showPanel(open) {
   toggle.setAttribute('aria-expanded', open);
   if (!open || list.childElementCount) return;
   const applied = element('details');
-  applied.append(element('summary', '', labels.applied));
   for (const item of items.values()) {
     (item.p.applied ? applied : list).append(makeCard(item, true));
   }
-  if (applied.childElementCount > 1) list.append(applied);
+  if (applied.childElementCount) {
+    applied.prepend(element('summary', '', labels.applied + ' ' + applied.childElementCount));
+    list.append(applied);
+  }
+  orderPanel();
 }
-toggle.onclick = () => showPanel(panel.hidden);
+toggle.onclick = () => {
+  if (panel.hidden) showMarks(true);
+  showPanel(panel.hidden);
+};
 document.querySelector('#close-panel').onclick = () => showPanel(false);
 
 function reveal(item) {
+  showMarks(true);
   showPanel(false);
   const targets = item.marks.length ? item.marks : [item.location.row];
   targets[0].scrollIntoView({ block: 'center' });
@@ -472,7 +542,7 @@ function closePopup() {
 }
 function openPopup(mark) {
   clearTimeout(hideTimer);
-  if (anchor === mark || !panel.hidden || !document.querySelector('#changes').hidden) return;
+  if (!marksVisible || anchor === mark || !panel.hidden) return;
   closePopup();
   anchor = mark;
   const item = items.get(mark.dataset.prop);
@@ -498,7 +568,8 @@ addEventListener('resize', position);
 document.addEventListener('click', event => {
   // The action may have replaced the clicked button with a comment editor.
   const path = event.composedPath();
-  const outside = !path.includes(panel) && !path.includes(toggle) && !event.target.closest('[data-lang]');
+  if (!path.includes(more) && !path.includes(copy)) showMenu(false);
+  const outside = !path.includes(panel) && !path.includes(toggle) && !path.includes(marksToggle) && !event.target.closest('[data-lang]');
   if (!panel.hidden && (outside || event.target.closest('#proposals .xref'))) {
     showPanel(false);
   }
@@ -506,12 +577,17 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
+    if (!copy.hidden) {
+      showMenu(false);
+      more.focus();
+      return;
+    }
     if (!panel.hidden) toggle.focus();
     if (anchor && popup.contains(document.activeElement)) anchor.focus({ preventScroll: true });
     showPanel(false);
     return;
   }
-  if (event.target.matches('article .prop') && ['Enter', ' '].includes(event.key)) {
+  if (marksVisible && event.target.matches('article .prop') && ['Enter', ' '].includes(event.key)) {
     event.preventDefault();
     openPopup(event.target);
   }
@@ -535,7 +611,7 @@ export function renderReviews(data, language, locations) {
     const location = locations.get(p.blockId);
     items.set(String(p.id), { p, key: p.id + '/' + p.rev, location, marks: [], card: null });
   }
-  toggle.hidden = !items.size;
+  marksToggle.hidden = toggle.hidden = !items.size;
   for (const mark of document.querySelectorAll('article .prop')) {
     const item = items.get(mark.dataset.prop);
     if (!item || item.p.applied || item.p.conflict) {
@@ -546,13 +622,8 @@ export function renderReviews(data, language, locations) {
     }
     item.marks.push(mark);
     const badge = element('span', 'prop-badge');
-    badge.dataset.number = mark.dataset.prop;
     badge.setAttribute('aria-hidden', 'true');
     mark.prepend(badge);
-    mark.tabIndex = 0;
-    mark.setAttribute('role', 'button');
-    mark.setAttribute('aria-haspopup', 'dialog');
-    mark.setAttribute('aria-expanded', 'false');
     mark.onpointerenter = event => {
       if (event.pointerType !== 'touch' && !popup.contains(document.activeElement)) openPopup(mark);
     };

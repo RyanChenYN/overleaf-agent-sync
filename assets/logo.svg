@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 70 36" width="280" height="144"
+     role="img" aria-labelledby="title">
+  <title id="title">overleaf-agent-sync winking terminal prompt</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      :root { color: #fff; }
+    }
+  </style>
+  <path d="M3.5 3.75 L15.25 15.5 L3.5 27.25" fill="none" stroke="currentColor"
+        stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="21.5" y="27" width="17.75" height="5" fill="currentColor"/>
+  <rect x="46.75" width="19.5" height="32" fill="#4CC24A"/>
+</svg>

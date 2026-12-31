@@ -73,7 +73,6 @@ async function run(ctx, opts, api) {
     const a = [path.join(here, 'builder', 'build.js'), '--src', w.src, '--out', w.out, '--main', w.mainInFolder,
       '--cache', path.join(w.data, 'zh-cache.json'), '--data', path.join(w.data, 'paper.json'), '--proposals', path.join(w.data, 'proposals.json')];
     if (fs.existsSync(path.join(w.data, 'notes.json'))) a.push('--notes', path.join(w.data, 'notes.json'));
-    if (opts.prev) a.push('--prev', path.resolve(opts.prev), '--prev-label', opts['prev-label'] || path.basename(opts.prev));
     node(a);
     node([path.join(here, 'builder', 'figs.mjs'), w.data]);
     const pending = JSON.parse(fs.readFileSync(path.join(w.data, 'pending.json'), 'utf8')).length;

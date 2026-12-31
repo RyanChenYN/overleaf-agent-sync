@@ -1,6 +1,8 @@
-# Reading page
+# oas Desk
 
-`overleaf-agent-sync read <project>` turns an Overleaf project into a local web page where the paper can be read in English, Chinese, or both side by side, and where edits proposed by an AI agent are reviewed one by one before they go back to Overleaf. No local TeX is needed: the page uses Overleaf's own compile output for numbers, citations and figures.
+<p align="center"><img src="../assets/reader-demo.svg" width="760" alt="oas Desk demo"></p>
+
+`overleaf-agent-sync read <project>` opens oas Desk, a local web page where an Overleaf paper can be read in English, Chinese, or both side by side, and where edits proposed by an AI agent are reviewed one by one before they go back to Overleaf. No local TeX is needed: the page uses Overleaf's own compile output for numbers, citations and figures.
 
 ## Install and run
 
@@ -22,9 +24,9 @@ With `--watch`, `read` keeps one connection to the project open, the way the Ove
 `--zh-pdf` also produces the whole paper as a Chinese PDF, compiled by Overleaf with XeLaTeX in the paper's own template. It writes the Chinese version into the same project, next to the English main file:
 
 - `<main>-zh.tex`: the Chinese main file (Chinese title, `ctex` loaded);
-- `oas-zh/`: the Chinese text of every file the main file `\input`s, plus `oas-zh-review.sty` when there are open proposals.
+- `oas-zh/`: the Chinese text of every file the main file `\input`s.
 
-Figures, bibliography and style files are shared with the English version. Open proposals (not yet written back and not rejected) are marked in the Chinese text with their number and reason in the margin. To compile, `read` switches the project's main document and compiler to the Chinese version for the length of one compile and then switches both back (it checks that they were restored). The result is `data/zh.pdf`, linked on the page as 中文 PDF. With `--watch` the Chinese PDF follows every rebuild. Ask the user before the first run, since it adds these files to their project.
+Figures, bibliography and style files are shared with the English version. The Chinese PDF is the paper as it stands in the project, translated, with no review marks: proposed edits appear in it once the agent has written them back. To compile, `read` switches the project's main document and compiler to the Chinese version for the length of one compile and then switches both back (it checks that they were restored). The result is `data/zh.pdf`, linked on the page as 中文 PDF. With `--watch` the Chinese PDF follows every rebuild. Ask the user before the first run, since it adds these files to their project.
 
 Overleaf's compile time limit follows the project owner's plan (on the free plan a long paper in XeLaTeX usually times out). `--zh-project new` puts the Chinese version in a separate copy of the project instead (`--zh-project <id>` to reuse one), which only helps if the user's own plan allows the compile time.
 
@@ -46,7 +48,7 @@ Keep LaTeX commands, math, `\cite`, `\ref` and `\label` exactly as in the Englis
 
 The agent proposes edits; the user decides on the page; only accepted edits are written back.
 
-On the page, each proposal is marked in the text with a fixed number (#1, #2, ...). Hovering shows the agent's note and the actions: 接受 (accept), 拒绝 (reject) and 指导 (an instruction for the agent, e.g. "shorter" or "do the same in Section 3"). A decision can be undone (退回) until it is written back. When done, the user clicks 提交给助手 (submit).
+On the page, each proposal is marked in the text with a fixed number (#1, #2, ...). Hovering shows the agent's note and the actions: 接受 (accept), 拒绝 (reject) and 指导 (an instruction for the agent, e.g. "shorter" or "do the same in Section 3"). A decision can be undone (撤回) until it is written back. While an instruction waits for the agent, the proposal shows only 指导 and the instruction's own 撤回 (withdraw); 接受 and 拒绝 come back with the agent's next version. When done, the user clicks 提交给助手 (submit).
 
 Agent side, with `R=reader/builder` and `D=<work dir>/data`:
 

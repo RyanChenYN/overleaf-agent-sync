@@ -76,7 +76,9 @@ overleaf-agent-sync copy    <project> --name "test copy"
 overleaf-agent-sync read    <project> [--watch] [--zh-pdf]  # reading page at http://localhost:8770
 ```
 
-The reading page needs a one-time `npm install --prefix reader`; see [reader/README.md](reader/README.md).
+The reading page (oas Desk) needs a one-time `npm install --prefix reader`; see [reader/README.md](reader/README.md).
+
+<p align="center"><img src="assets/reader-demo.svg" width="760" alt="oas Desk: read the paper in English, Chinese or side by side, follow co-authors live, review the agent's edits, and get a Chinese PDF"></p>
 
 Options: `--server <url>` for a self-hosted Overleaf (default `https://www.overleaf.com`); `--browser <path>` to pick the browser for `login` (otherwise auto-detected, or set `OAS_BROWSER`); `--vscdb <path>` if the extension login is not found automatically.
 

@@ -10,8 +10,8 @@
 // With --zh-project <id|new>: a separate project instead (a copy of the English one). Overleaf's
 // compile time limit follows the project owner's plan, so on a free plan a long paper times out.
 //
-// Translated blocks are replaced by their Chinese, ctex is loaded, and open proposals are marked
-// with oas-zh-review.sty (old and new text, number and reason in the margin).
+// Translated blocks are replaced by their Chinese and ctex is loaded: the result is the paper as it
+// stands in the project, in Chinese, with no review marks.
 const fs = require('node:fs');
 const path = require('node:path');
 const L = require('./builder/latex.js');
@@ -21,17 +21,6 @@ const read = (f, d) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')
 const ZH_DIR = 'oas-zh';
 
 // Proposals still open (not written back, not rejected) that say how the Chinese changes.
-function openProposals(data) {
-  const raw = read(path.join(data, 'proposals.json'), {});
-  const props = Array.isArray(raw) ? raw : (raw.proposals || []);
-  const dec = read(path.join(data, 'decisions.json'), {});
-  return props.filter(p => {
-    if (p.applied || p.conflict || !p.zhOld || p.zhNew == null) return false;
-    const d = dec[p.id];
-    return !(d && d.rev === p.rev && d.decision === 'reject');
-  });
-}
-
 // the files the main file reads, in order (main first)
 function sourceFiles(src, mainRel) {
   const seen = [];
@@ -52,7 +41,7 @@ function sourceFiles(src, mainRel) {
 // Write the Chinese files into zhSrc (paths relative to the main file's folder in the project).
 // prefix: folder for the Chinese copies of the \input files ('' when they replace the English ones);
 // mainOut: name of the Chinese main file.
-function generate({ src, zhSrc, mainInFolder, data, notes, prefix = ZH_DIR + '/', mainOut }) {
+function generate({ src, zhSrc, mainInFolder, data, prefix = ZH_DIR + '/', mainOut }) {
   mainOut = mainOut || mainInFolder;
   fs.rmSync(zhSrc, { recursive: true, force: true });
   const files = sourceFiles(src, mainInFolder);
@@ -62,19 +51,6 @@ function generate({ src, zhSrc, mainInFolder, data, notes, prefix = ZH_DIR + '/'
   const cache = read(path.join(data, 'zh-cache.json'), {});
   const blocks = L.splitBlocks(L.readLines(src, mainInFolder));
   blocks.forEach(b => { b.id = blockId(b); b.zh = cache[b.id] && cache[b.id].zh; });
-
-  // mark open proposals in the Chinese of their block
-  const props = openProposals(data);
-  let marked = 0;
-  // the reason is plain text in LaTeX: drop braces, brackets and backslashes, escape the rest
-  const esc = s => s.replace(/[\\{}\[\]]/g, '').replace(/[#%&_$]/g, c => '\\' + c).replace(/[\^~]/g, ' ');
-  for (const p of props) {
-    const hits = blocks.filter(b => b.zh && b.zh.split(p.zhOld).length === 2);
-    if (hits.length !== 1) continue;
-    const note = `\\#${p.id}${p.reason ? ' ' + esc(p.reason) : ''}`;
-    hits[0].zh = hits[0].zh.replace(p.zhOld, () => `\\oasreplace[${note}]{${p.zhOld}}{${p.zhNew}}`);
-    marked++;
-  }
 
   const edit = (rel, fn) => {
     const raw = text.get(rel);
@@ -105,7 +81,7 @@ function generate({ src, zhSrc, mainInFolder, data, notes, prefix = ZH_DIR + '/'
     });
   }
 
-  // main file: Chinese title, ctex, and the review marks
+  // main file: Chinese title and ctex
   edit(mainInFolder, lines => {
     let t = lines.join('\n');
     const zhTitle = cache.__title && cache.__title.zh;
@@ -120,12 +96,7 @@ function generate({ src, zhSrc, mainInFolder, data, notes, prefix = ZH_DIR + '/'
       '\\usepackage[UTF8,scheme=plain]{ctex}',
       // scheme=plain keeps the template's layout; only the fixed names become Chinese
       '\\AtBeginDocument{\\def\\figurename{图}\\def\\tablename{表}\\def\\abstractname{摘要}\\def\\refname{参考文献}\\def\\bibname{参考文献}\\def\\contentsname{目录}\\def\\appendixname{附录}}'];
-    if (marked) pkgs.push(`\\usepackage[notes=${notes || 'margin'}]{${prefix}oas-zh-review}`);
     t = t.replace(/\\begin\{document\}/, m => pkgs.join('\n') + '\n' + m);
-    if (marked) {
-      t = /\\maketitle/.test(t) ? t.replace(/\\maketitle/, m => m + '\n\\oaslegend') : t.replace(/\\begin\{document\}/, m => m + '\n\\oaslegend');
-      t = t.replace(/\\end\{document\}/, m => '\\oaschangelist\n' + m);
-    }
     lines.splice(0, lines.length, ...t.split('\n'));
   });
 
@@ -134,8 +105,7 @@ function generate({ src, zhSrc, mainInFolder, data, notes, prefix = ZH_DIR + '/'
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, text.get(rel), 'utf8');
   }
-  if (marked) fs.copyFileSync(path.join(__dirname, 'pdf', 'oas-zh-review.sty'), path.join(zhSrc, prefix + 'oas-zh-review.sty'));
-  return { translated, total: blocks.length, marked, mainOut, files: files.map(target) };
+  return { translated, total: blocks.length, mainOut, files: files.map(target) };
 }
 
 function listFiles(dir, rel = '') {
@@ -153,8 +123,8 @@ async function run(ctx, opts, api, w) {
   const zhSrc = path.join(zhDir, 'src'), out = path.join(zhDir, 'out');
   const separate = !!opts['zh-project'];
   const mainOut = separate ? w.mainInFolder : w.mainInFolder.replace(/\.tex$/, '') + '-zh.tex';
-  const g = generate({ src: w.src, zhSrc, mainInFolder: w.mainInFolder, data: w.data, notes: opts.notes, prefix: separate ? '' : ZH_DIR + '/', mainOut });
-  console.log(`Chinese source: ${g.translated} of ${g.total} blocks translated, ${g.marked} proposal(s) marked`);
+  const g = generate({ src: w.src, zhSrc, mainInFolder: w.mainInFolder, data: w.data, prefix: separate ? '' : ZH_DIR + '/', mainOut });
+  console.log(`Chinese source: ${g.translated} of ${g.total} blocks translated`);
 
   // where it goes: this project, or a separate one (given, remembered, or a new copy)
   let tctx = ctx, base = w.src;
