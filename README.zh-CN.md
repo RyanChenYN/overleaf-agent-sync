@@ -29,6 +29,10 @@
 - **删除很谨慎。** `rm` 默认只预览，加 `--yes` 才真正删除。它会先核对所有路径，有一个不存在就什么都不删；也不会删除主文档、包含主文档的文件夹或项目根目录。
 - **凭据归你所有。** `login` 在一个临时浏览器配置里进行，只读取 Overleaf 自己的 Cookie，不碰你平时用的浏览器，也不碰其他网站。Cookie 和 CSRF 令牌只发给 Overleaf 服务器，从不打印；磁盘上唯一的一份是你主目录下的会话文件（`~/.overleaf-agent-sync/session.json`），以仅限本人读写的权限保存。
 
+## 立刻开始 with Agent
+
+把本项目的网址（https://github.com/RyanChenYN/overleaf-agent-sync）发给你的 AI 助手（Claude Code、Codex 等），让它安装并开始使用即可。
+
 ## 环境要求
 
 - Node.js **22.5 或更新版本**（用到内置的 `node:sqlite`、`fetch` 和 `WebSocket`）。
@@ -94,10 +98,6 @@ overleaf-agent-sync compile <project> out/                  # 5. 检查 PDF 和�
 ```
 
 退出码：`0` 成功；`1` 有文件不一致、推送中途停止或编译失败；`2` 其他错误；`3` 登录已过期（重新运行 `overleaf-agent-sync login`，或在 Overleaf Workshop 里重新登录）。
-
-### 给 AI 助手用
-
-[`SKILL.md`](SKILL.md) 是写好的技能（skill）说明文件，向 Claude Code、Codex 等助手描述上面的流程。把它放到助手能发现技能的位置，或者直接告诉助手去读它。
 
 ## 使用前请注意
 

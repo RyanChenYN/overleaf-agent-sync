@@ -29,6 +29,10 @@ Safety built in:
 - **Careful deletes.** `rm` previews by default and deletes only with `--yes`. It checks every path first and deletes nothing if one is missing, and it refuses to delete the main document, a folder holding it, or the project root.
 - **Credentials stay yours.** `login` reads only Overleaf's own cookies, in a throwaway browser profile that never touches your normal browser or any other site. The cookie and CSRF token are sent only to the Overleaf server and never printed; the single copy on disk is the session file in your home directory (`~/.overleaf-agent-sync/session.json`), written with owner-only permissions.
 
+## Get started with your Agent
+
+Send this page (https://github.com/RyanChenYN/overleaf-agent-sync) to your AI agent (Claude Code, Codex, ...) and ask it to install overleaf-agent-sync and get started.
+
 ## Requirements
 
 - Node.js **22.5 or newer** (uses the built-in `node:sqlite`, `fetch` and `WebSocket`).
@@ -92,10 +96,6 @@ overleaf-agent-sync compile <project> out/                  # 5. check the PDF a
 ```
 
 Exit codes: `0` success, `1` some file did not match / a push stopped / compile failed, `2` other error, `3` session expired (run `overleaf-agent-sync login` again, or log in again with Overleaf Workshop).
-
-### Using it from an AI agent
-
-[`SKILL.md`](SKILL.md) is a ready-made skill file describing the workflow above for Claude Code, Codex and similar agents. Put it where your agent discovers skills, or point the agent at it.
 
 ## Please read
 
