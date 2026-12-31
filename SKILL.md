@@ -9,7 +9,7 @@ description: Read, edit, upload and compile files of an Overleaf project with th
 
 ## Rules
 
-- **Read freely, write only with consent.** `tree`, `pull` and `verify` are read-only. Ask the user before every `push`, `mkdir` or `compile --main`, saying which files or folders change.
+- **Read freely, write only with consent.** `tree`, `pull`, `verify` and `read` (without `--zh-pdf`) are read-only. Ask the user before every `push`, `mkdir`, `copy`, `compile --main` or first `read --zh-pdf`, saying which files or folders change.
 - **Never handle credentials yourself.** Do not read, print or copy the VS Code state database, cookies or tokens. Never ask the user for their Overleaf password.
 - **Do not log in yourself.** `login` opens a browser for the user to sign in; it needs a human. If there is no session yet, or exit code 3 means the session expired, stop and ask the user to run `overleaf-agent-sync login` once (or log in again with Overleaf Workshop in VS Code). Do not retry in a loop.
 - **Work at a human pace** on the user's own project: no polling, no loops over many projects (Overleaf's Acceptable Use Policy).
@@ -32,7 +32,9 @@ description: Read, edit, upload and compile files of an Overleaf project with th
 
 ## Reading page and edit review
 
-When the user wants to read the paper in Chinese, compare versions, or review your edits on a page, use `overleaf-agent-sync read <project>` (one-time `npm install --prefix <overleaf-agent-sync>/reader`; ask before installing). Follow [reader/README.md](reader/README.md): translate pending blocks with `translate.js`, propose edits with `review.js add`, wait for the user's submit with `review.js wait` in the background, and write back only accepted edits through `stage`, `push`, `verify` and `done`. Test write-back on a copy of the user's project, never on the real one.
+When the user wants to read the paper in Chinese, compare versions, or review your edits on a page, use `overleaf-agent-sync read <project>` (one-time `npm install --prefix <overleaf-agent-sync>/reader`; ask before installing). Follow [reader/README.md](reader/README.md): translate pending blocks with `translate.js`, propose edits with `review.js add`, wait for the user's submit with `review.js wait` in the background, and write back only accepted edits through `stage`, `push`, `verify` and `done`. `--watch` keeps the page in step with co-authors' edits; `--zh-pdf` adds `<main>-zh.tex` and `oas-zh/` to the project and briefly switches its main document and compiler, so ask before the first run.
+
+Test anything that writes (write-back, `--zh-pdf`) on a copy made with `overleaf-agent-sync copy <project> --name "..."`, never on the user's real project. A copy belongs to the user, so it compiles under the user's own plan and a long paper may time out there.
 
 ## Reporting
 

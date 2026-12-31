@@ -6,10 +6,27 @@
 
 ```bash
 npm install --prefix <overleaf-agent-sync>/reader      # once: KaTeX, pdf.js, a canvas for figure crops
-overleaf-agent-sync read <project> [--main paper/main.tex] [--port 8770]
+overleaf-agent-sync read <project> [--main paper/main.tex] [--port 8770] [--watch] [--zh-pdf]
 ```
 
 Open `http://localhost:8770`. `read` pulls the folder of the main document, compiles it, builds the page and keeps serving it; the page refreshes by itself whenever the data is rebuilt. Work files go to `./oas-read/<project id>/` (`--dir` to change): `src/` (source), `out/` (compile output), `data/` (page data). Run `read ... --build-only` to rebuild while a server is already running. `--prev <older source folder> --prev-label "v1"` marks what changed since an earlier version.
+
+If a compile fails (a typo, or Overleaf's time limit), the page still shows the new text and keeps numbers and figures from the last successful compile; the failed log is `out/output.log.failed`.
+
+## Live updates (`--watch`)
+
+With `--watch`, `read` keeps one connection to the project open, the way the Overleaf editor does, and Overleaf sends it every edit. Ten seconds after the last edit (and at most every 30 seconds) it pulls, compiles and rebuilds, so the page follows co-authors' edits by itself; changed blocks show up as pending translation. It also rebuilds within a second or two when `zh-cache.json` or `proposals.json` change, so the agent never needs to rebuild by hand. If the connection drops it reconnects and catches up. While it runs, the user appears as connected in the project.
+
+## Chinese PDF (`--zh-pdf`)
+
+`--zh-pdf` also produces the whole paper as a Chinese PDF, compiled by Overleaf with XeLaTeX in the paper's own template. It writes the Chinese version into the same project, next to the English main file:
+
+- `<main>-zh.tex`: the Chinese main file (Chinese title, `ctex` loaded);
+- `oas-zh/`: the Chinese text of every file the main file `\input`s, plus `oas-zh-review.sty` when there are open proposals.
+
+Figures, bibliography and style files are shared with the English version. Open proposals (not yet written back and not rejected) are marked in the Chinese text with their number and reason in the margin. To compile, `read` switches the project's main document and compiler to the Chinese version for the length of one compile and then switches both back (it checks that they were restored). The result is `data/zh.pdf`, linked on the page as 中文 PDF. With `--watch` the Chinese PDF follows every rebuild. Ask the user before the first run, since it adds these files to their project.
+
+Overleaf's compile time limit follows the project owner's plan (on the free plan a long paper in XeLaTeX usually times out). `--zh-project new` puts the Chinese version in a separate copy of the project instead (`--zh-project <id>` to reuse one), which only helps if the user's own plan allows the compile time.
 
 ## Translation
 
@@ -18,8 +35,10 @@ The page shows a block in Chinese once its translation is in `data/zh-cache.json
 ```bash
 node reader/builder/translate.js list <data>                 # next blocks to translate (id, file, English LaTeX)
 node reader/builder/translate.js put  <data> translations.json # { "<id>": "<Chinese LaTeX>", ... }
-overleaf-agent-sync read <project> --build-only               # show them
+overleaf-agent-sync read <project> --build-only               # show them (not needed with --watch)
 ```
+
+With `--watch` running, `node reader/builder/translate.js wait <data>` in the background returns as soon as an edit leaves something to translate.
 
 Keep LaTeX commands, math, `\cite`, `\ref` and `\label` exactly as in the English; translate the prose only. The id `__title` is the paper title.
 
@@ -33,7 +52,7 @@ Agent side, with `R=reader/builder` and `D=<work dir>/data`:
 
 1. **Propose.** Write `new.json`, a list of
    `{"file": "sections/intro.tex", "old": "...", "new": "...", "zhOld": "...", "zhNew": "...", "reason": "why, for the user"}`.
-   `old` must occur exactly once in that file (relative to `src/`); `zhOld`/`zhNew` are the matching change in the block's Chinese (omit both if the Chinese needs no change). Then `node $R/review.js add $D/proposals.json new.json` and rebuild (`read --build-only`).
+   `old` must occur exactly once in that file (relative to `src/`); `zhOld`/`zhNew` are the matching change in the block's Chinese (omit both if the Chinese needs no change). Then `node $R/review.js add $D/proposals.json new.json` and rebuild (`read --build-only`; automatic with `--watch`).
 2. **Wait.** Run `node $R/review.js wait $D/proposals.json $D/decisions.json` in the background. It returns when the user submits and prints accepted and rejected proposals and open instructions. (`status` prints the same at any time; decisions given in chat can be recorded with `decide ... 1=accept 2=reject`.)
 3. **Instructions.** Revise the proposal (`node $R/review.js revise $D/proposals.json <id> rev.json --decisions $D/decisions.json`, `rev.json` holding only the changed fields; the number stays, the revision goes up) or add new proposals, rebuild, then close the instruction with `node $R/review.js reply $D/decisions.json g<n> "what you did"`.
 4. **Write back accepted edits.**
@@ -43,13 +62,14 @@ Agent side, with `R=reader/builder` and `D=<work dir>/data`:
    - After a successful push: `node $R/review.js done $D/proposals.json --work <work>/review --src <work>/src --main <main.tex> --cache $D/zh-cache.json` marks them written and carries the Chinese over.
    - Rebuild, then `node $R/review.js handled $D/decisions.json` and wait again.
 
-Rules: write back only proposals whose current revision is accepted; never change sentences the user has settled without saying so in `reason`; test on a copy of the user's project, not the real one.
+Rules: write back only proposals whose current revision is accepted; never change sentences the user has settled without saying so in `reason`; test on a copy of the user's project, not the real one (`overleaf-agent-sync copy <project> --name "test copy"`; a copy belongs to the user, so its compile time limit is the user's plan).
 
 ## Files in `data/`
 
 | File | Written by | Content |
 | --- | --- | --- |
 | `paper.json`, `figs/`, `output.pdf` | build | the page |
+| `zh.pdf` | `--zh-pdf` | the Chinese PDF |
 | `zh-cache.json`, `pending.json` | agent (`translate.js`), build | translations, blocks still to translate |
 | `proposals.json` | agent (`review.js`) | proposals: number, revision, old and new text, note |
 | `decisions.json`, `guides.json`, `submit.json` | the page | decisions, instructions, submitted rounds |

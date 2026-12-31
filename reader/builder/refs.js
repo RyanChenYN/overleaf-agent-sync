@@ -16,8 +16,9 @@ function parseAux(text) {
     }
     labels[m[1]] = { num: clean(parts[0] || ''), page: parseInt(parts[1], 10) || null, anchor: parts[3] || '' };
   }
-  const reC = /\\bibcite\{([^}]+)\}\{\{([^}]*)\}/g;
-  while ((m = reC.exec(text))) cites[m[1]] = parseInt(m[2], 10) || m[2];
+  // natbib writes \bibcite{key}{{1}{2016}{...}}, the standard styles \bibcite{key}{1}
+  const reC = /\\bibcite\{([^}]+)\}\{(?:\{([^}]*)\}|([^{}]*)\})/g;
+  while ((m = reC.exec(text))) { const n = m[2] !== undefined ? m[2] : m[3]; cites[m[1]] = parseInt(n, 10) || n; }
   return { labels, cites };
 }
 

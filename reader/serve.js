@@ -3,7 +3,7 @@
 //   node serve.js [port] [dataDir]
 // Serves viewer/ at /, the data folder (default ./data) at /data/, KaTeX at /vendor/katex/, pdf.js at /vendor/pdfjs/.
 // GET /events is a Server-Sent Events stream: "update" when data/paper.json changes,
-// "decisions" when data/decisions.json changes.
+// "decisions" when data/decisions.json changes, "pdf" when output.pdf or zh.pdf (the Chinese PDF) changes.
 // POST /api/decision records the reader's decision on a proposed edit in data/decisions.json:
 //   { "id": 3, "rev": 1, "decision": "accept" | "reject" | "revise" | "clear", "comment": "..." }
 // POST /api/guide adds an instruction for the agent (data/guides.json); POST /api/submit marks a
@@ -32,7 +32,8 @@ const clients = new Set();
 const timers = {};
 const send = ev => { for (const res of clients) res.write(`event: ${ev}\ndata: {}\n\n`); };
 fs.watch(dataDir, (ev, name) => {
-  const event = name === 'paper.json' ? 'update' : ['decisions.json', 'guides.json', 'submit.json'].includes(name) ? 'decisions' : null;
+  const event = name === 'paper.json' ? 'update' : ['decisions.json', 'guides.json', 'submit.json'].includes(name) ? 'decisions'
+    : ['zh.pdf', 'output.pdf'].includes(name) ? 'pdf' : null;
   if (!event) return;
   clearTimeout(timers[event]);
   timers[event] = setTimeout(() => send(event), 300);

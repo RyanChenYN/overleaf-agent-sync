@@ -259,6 +259,23 @@ addEventListener('keydown', e => {
 });
 addEventListener('hashchange', () => jump(location.hash || '#top'));
 
+$('.masthead').append($('#outline .pdf-links').cloneNode(true));
+const pdfLinks = document.querySelectorAll('.pdf-links .pdf');
+const zhLinks = document.querySelectorAll('.pdf-links .zh-pdf');
+let pdfVersion = 0;
+async function refreshPdfs() {
+  const version = Math.max(Date.now(), pdfVersion + 1);
+  pdfVersion = version;
+  for (const link of pdfLinks) link.search = '?v=' + version;
+  let available = false;
+  try {
+    const response = await fetch('/data/zh.pdf', { method: 'HEAD', cache: 'no-store' });
+    available = response.ok;
+  } catch { /* Keep the original PDF accessible if the check fails. */ }
+  if (version !== pdfVersion) return;
+  for (const link of zhLinks) link.hidden = !available;
+}
+
 let sequence = 0, retry = false;
 async function refresh(force = false) {
   const request = ++sequence;
@@ -290,13 +307,19 @@ let poll;
 function startPolling() {
   poll ??= setInterval(() => {
     refresh();
+    refreshPdfs();
     refreshDecisions();
   }, 10000);
 }
 refresh();
+refreshPdfs();
 if ('EventSource' in window) {
   const events = new EventSource('/events');
-  events.addEventListener('update', () => refresh(true));
+  events.addEventListener('update', () => {
+    refresh(true);
+    refreshPdfs();
+  });
+  events.addEventListener('pdf', refreshPdfs);
   events.addEventListener('decisions', refreshDecisions);
   events.onerror = () => {
     events.close();

@@ -20,7 +20,8 @@
 | `rm`      | 删除文档、文件或文件夹；不加 `--yes` 时只列出将要删除的内容 | 仅加 `--yes` 时 |
 | `push`    | 以最小改动更新已有文档，上传新文件和图片 | 是 |
 | `compile` | 编译并保存 `output.pdf`、`output.log`、`output.blg`（以及 `.aux`、`.bbl`、`.synctex.gz`）；加 `--main` 可编译另一个主文件，编完自动切回 | 仅在用 `--main` 时临时改动 |
-| `read`    | 打开本地阅读页：英文、中文或中英对照，并逐条审阅助手提出的改动（见 [reader/README.md](reader/README.md)） | 否（改动经 `push` 写回） |
+| `copy`    | 复制整个项目，例如用来做测试 | 新建一个项目 |
+| `read`    | 打开本地阅读页：英文、中文或中英对照，并逐条审阅助手提出的改动；`--watch` 实时跟随合作者的修改，`--zh-pdf` 另外生成中文 PDF（见 [reader/README.md](reader/README.md)） | 否；`--zh-pdf` 会加入中文版的文件 |
 
 内置的安全措施：
 
@@ -73,7 +74,8 @@ overleaf-agent-sync mkdir   <project> paper paper/figs
 overleaf-agent-sync push    <project> manifest.json
 overleaf-agent-sync verify  <project> manifest.json
 overleaf-agent-sync compile <project> out/ [--main paper/main.tex] [--clear]
-overleaf-agent-sync read    <project>                       # 阅读页：http://localhost:8770
+overleaf-agent-sync copy    <project> --name "test copy"
+overleaf-agent-sync read    <project> [--watch] [--zh-pdf]  # 阅读页：http://localhost:8770
 ```
 
 阅读页需要先运行一次 `npm install --prefix reader`，详见 [reader/README.md](reader/README.md)。

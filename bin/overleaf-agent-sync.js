@@ -16,9 +16,12 @@ Usage:
   overleaf-agent-sync verify  <project> <manifest.json>          compare the project with the local files (read-only)
   overleaf-agent-sync compile <project> <outDir> [--main <path.tex>] [--clear]
                                                                  compile and save output.pdf/.log/.blg/.aux/.bbl/.synctex.gz
+  overleaf-agent-sync copy    <project> [--name <new name>]       copy the whole project (e.g. to test on); prints the new id
   overleaf-agent-sync read    <project> [--main <path.tex>] [--dir <workDir>] [--port 8770]
+                              [--watch] [--zh-pdf [--zh-project new|<id>] [--notes margin|inline]]
                               [--prev <older source dir> --prev-label <name>] [--build-only]
-                                                                 pull, compile and open a bilingual reading page
+                                                                 pull, compile and open a bilingual reading page;
+                                                                 --watch follows edits, --zh-pdf adds a Chinese PDF
                                                                  (needs: npm install --prefix reader; see reader/README.md)
 
 <project> is the project id or its URL, e.g. https://www.overleaf.com/project/<id>
@@ -41,7 +44,9 @@ function parse(argv) {
     else if (a === '--clear') opts.clear = true;
     else if (a === '--yes') opts.yes = true;
     else if (a === '--build-only') opts['build-only'] = true;
-    else if (['--server', '--vscdb', '--main', '--browser', '--dir', '--port', '--prev', '--prev-label'].includes(a)) {
+    else if (a === '--watch') opts.watch = true;
+    else if (a === '--zh-pdf') opts['zh-pdf'] = true;
+    else if (['--server', '--vscdb', '--main', '--browser', '--dir', '--port', '--prev', '--prev-label', '--name', '--zh-project', '--notes'].includes(a)) {
       if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
       opts[a.slice(2)] = argv[++i];
     } else if (a.startsWith('--')) throw new Error(`Unknown option ${a}`);

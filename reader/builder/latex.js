@@ -102,6 +102,7 @@ function splitBlocks(lines) {
     from: b.lines[0].line,
     to: b.lines[b.lines.length - 1].line,
     src: b.lines.map(l => l.text).join('\n'),
+    oneFile: b.lines.every(l => l.file === b.lines[0].file),
   }));
 }
 

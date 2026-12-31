@@ -20,7 +20,8 @@ Edits go through Overleaf's real-time collaboration channel, exactly as if you t
 | `rm`      | Delete documents, files or folders. Without `--yes` it only lists what would be deleted | only with `--yes` |
 | `push`    | Update existing documents with minimal edits, upload new files and images | yes |
 | `compile` | Compile and save `output.pdf`, `output.log`, `output.blg` (and `.aux`, `.bbl`, `.synctex.gz`); `--main` compiles another main file and switches back afterwards | only temporarily, with `--main` |
-| `read`    | Open a local reading page: English, Chinese or side by side, with review of the agent's proposed edits ([reader/README.md](reader/README.md)) | no (edits go back through `push`) |
+| `copy`    | Copy the whole project, e.g. to test on | creates a new project |
+| `read`    | Open a local reading page: English, Chinese or side by side, with review of the agent's proposed edits; `--watch` follows co-authors' edits live, `--zh-pdf` adds a Chinese PDF ([reader/README.md](reader/README.md)) | no; `--zh-pdf` adds the Chinese version's files |
 
 Safety built in:
 
@@ -71,7 +72,8 @@ overleaf-agent-sync mkdir   <project> paper paper/figs
 overleaf-agent-sync push    <project> manifest.json
 overleaf-agent-sync verify  <project> manifest.json
 overleaf-agent-sync compile <project> out/ [--main paper/main.tex] [--clear]
-overleaf-agent-sync read    <project>                       # reading page at http://localhost:8770
+overleaf-agent-sync copy    <project> --name "test copy"
+overleaf-agent-sync read    <project> [--watch] [--zh-pdf]  # reading page at http://localhost:8770
 ```
 
 The reading page needs a one-time `npm install --prefix reader`; see [reader/README.md](reader/README.md).
