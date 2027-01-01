@@ -1,11 +1,11 @@
 ---
 name: overleaf-agent-sync
-description: Read, edit, upload and compile files of an Overleaf project with the overleaf-agent-sync CLI, reusing the user's Overleaf Workshop login in VS Code. Use when the user asks to look at, change, sync or compile their Overleaf project.
+description: Read, edit, upload and compile files of an Overleaf project with the overleaf-agent-sync CLI, and review proposed edits with the user on a bilingual reading page. Use when the user asks to look at, change, sync or compile their Overleaf project.
 ---
 
 # Working on an Overleaf project with overleaf-agent-sync
 
-`overleaf-agent-sync` talks to Overleaf through the user's existing Overleaf Workshop login. Run it as `overleaf-agent-sync ...` (or `node <overleaf-agent-sync>/bin/overleaf-agent-sync.js ...`). `<project>` is the project id or URL.
+`overleaf-agent-sync` talks to Overleaf with the session saved by `overleaf-agent-sync login`, or with the user's Overleaf Workshop login in VS Code if there is one. Run it as `overleaf-agent-sync ...` (or `node <overleaf-agent-sync>/bin/overleaf-agent-sync.js ...`). `<project>` is the project id or URL.
 
 ## Rules
 
