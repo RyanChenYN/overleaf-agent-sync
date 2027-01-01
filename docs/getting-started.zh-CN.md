@@ -9,7 +9,7 @@
 - Git（用 `git clone` 下载代码时要用，Windows 从 <https://git-scm.com> 安装；不装的话，也可以在 GitHub 页面下载 ZIP 压缩包，解压后从第 2 步的第 2 条开始）；
 - Claude Code 或 Codex，其中任意一个即可。
 
-按本指南操作**不需要 VS Code**。工具原本要借用 VS Code 插件 Overleaf Workshop 的两样东西：登录和两个代码库。第 2 步的 `npm install` 装好代码库，第 3 步的 `login` 完成登录，这样两样都不用再借。
+按本指南操作**不需要 VS Code**。工具原本要借用 VS Code 插件 Overleaf Workshop 的两样东西：登录和两个代码库。第 2 步的 `npm install` 装好代码库（连同阅读页 oas Desk 要用的库），第 3 步的 `login` 完成登录，这样两样都不用再借。
 
 ## 第 1 步：安装 Node.js
 

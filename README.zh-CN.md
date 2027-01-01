@@ -102,7 +102,7 @@ overleaf-agent-sync compile <project> out/               # 5. 检查 PDF 和日�
 
 <p align="center"><img src="assets/desk-demo.svg" width="760" alt="oas Desk：英文、中文或中英对照阅读，实时跟随合作者修改，审阅助手的改动，生成中文 PDF"></p>
 
-oas Desk 是论文的本地阅读页。先运行一次 `npm install --prefix desk`，然后运行 `overleaf-agent-sync read <project>`。
+oas Desk 是论文的本地阅读页，`npm install` 时会一起装好。运行 `overleaf-agent-sync read <project>` 即可打开。
 
 - **三种读法。** 英文、中文或中英对照；编号、引用和图片都来自 Overleaf 的编译结果，本机不需要安装 TeX。
 - **实时更新。** 加 `--watch` 后，页面会自己跟上合作者的修改。

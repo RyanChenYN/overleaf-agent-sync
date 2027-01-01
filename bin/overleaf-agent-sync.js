@@ -22,7 +22,7 @@ Usage:
                               [--build-only]
                                                                  pull, compile and open a bilingual reading page;
                                                                  --watch follows edits, --zh-pdf adds a Chinese PDF
-                                                                 (needs: npm install --prefix desk; see desk/README.md)
+                                                                 (see desk/README.md)
 
 <project> is the project id or its URL, e.g. https://www.overleaf.com/project/<id>
 

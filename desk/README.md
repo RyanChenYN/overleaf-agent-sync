@@ -6,8 +6,9 @@
 
 ## Install and run
 
+The libraries it needs (KaTeX, pdf.js, a canvas for figure crops) come with the tool's own `npm install`.
+
 ```bash
-npm install --prefix <overleaf-agent-sync>/desk      # once: KaTeX, pdf.js, a canvas for figure crops
 overleaf-agent-sync read <project> [--main paper/main.tex] [--port 8770] [--watch] [--zh-pdf]
 ```
 

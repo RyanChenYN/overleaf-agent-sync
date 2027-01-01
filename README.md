@@ -100,7 +100,7 @@ overleaf-agent-sync compile <project> out/               # 5. check the PDF and 
 
 <p align="center"><img src="assets/desk-demo.svg" width="760" alt="oas Desk: read the paper in English, Chinese or side by side, follow co-authors live, review the agent's edits, and get a Chinese PDF"></p>
 
-oas Desk is a local reading page for your paper. It needs a one-time `npm install --prefix desk`, then `overleaf-agent-sync read <project>`.
+oas Desk is a local reading page for your paper, installed together with the rest by `npm install`. Open it with `overleaf-agent-sync read <project>`.
 
 - **Three ways to read.** English, Chinese, or both side by side, with the paper's own numbering, citations and figures from Overleaf's compile; no local TeX needed.
 - **Live.** With `--watch` the page follows co-authors' edits by itself.

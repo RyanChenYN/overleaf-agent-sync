@@ -21,7 +21,7 @@ function checkDeps() {
     try { require.resolve(m + '/package.json', { paths: [here] }); return false; } catch { return true; }
   });
   if (missing.length) {
-    const e = new Error(`The reading page needs ${missing.join(', ')}. Install them once with:\n  npm install --prefix "${here}"`);
+    const e = new Error(`The reading page needs ${missing.join(', ')}. Run "npm install" once in the overleaf-agent-sync folder:\n  npm install --prefix "${path.dirname(here)}"`);
     e.code = 'READER_DEPS';
     throw e;
   }

@@ -1,16 +1,19 @@
 {
   "name": "overleaf-agent-sync",
   "version": "0.1.0",
-  "description": "Read, edit and compile Overleaf projects from the terminal or an AI agent, reusing the Overleaf Workshop VS Code login.",
+  "description": "Let your agent read, edit and compile your Overleaf paper, follow it live in English and Chinese, and approve each edit. No Overleaf Premium needed.",
   "bin": {
     "overleaf-agent-sync": "bin/overleaf-agent-sync.js"
   },
-  "files": ["bin", "lib", "desk/read.js", "desk/zhpdf.js", "desk/serve.js", "desk/builder", "desk/viewer", "desk/package.json", "desk/README.md", "SKILL.md", "README.md", "README.zh-CN.md", "LICENSE"],
+  "files": ["bin", "lib", "desk/read.js", "desk/zhpdf.js", "desk/serve.js", "desk/builder", "desk/viewer", "desk/README.md", "SKILL.md", "README.md", "README.zh-CN.md", "LICENSE"],
   "engines": {
     "node": ">=22.5"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "diff-match-patch": "^1.0.5",
+    "katex": "^0.19.6",
+    "pdfjs-dist": "^6.5.438",
     "socket.io-client": "https://codeload.github.com/overleaf/socket.io-client/tar.gz/805a73d2a2e2408982597d5986a401088b7aa588"
   },
   "keywords": ["overleaf", "latex", "cli", "agent", "claude-code", "codex"],
