@@ -20,8 +20,11 @@
 //                                                                  and carry the Chinese over
 //
 // A proposal (in new.json, a list): { "file": "sections/2_intro.tex", "old": "...", "new": "...",
-//   "zhOld": "...", "zhNew": "...", "reason": "..." }. `old` must occur exactly once in the file;
-// `zhOld` is the matching text in the Chinese of the same block.
+//   "zhOld": "...", "zhNew": "...", "reason": "...", "guide": 5 }. `old` must occur exactly once in the file;
+// `zhOld` is the matching text in the Chinese of the same block; `guide` (optional) is the number of
+// the instruction (#g5) the proposal answers.
+// Instructions (指导) come from the page: on a proposal ({id, rev, text}), or on a passage the reader
+// selected ({block, file, lines, lang, quote, text}; quote is the selected text as shown on the page).
 // Numbers never change and are never reused. A revision keeps its number and raises `rev`.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -36,9 +39,10 @@ for (let i = 3; i < process.argv.length; i++) {
   else pos.push(process.argv[i]);
 }
 const count = (s, sub) => { let n = 0, i = 0; while ((i = s.indexOf(sub, i)) >= 0) { n++; i += sub.length; } return n; };
-const FIELDS = ['file', 'old', 'new', 'zhOld', 'zhNew', 'reason'];
+const FIELDS = ['file', 'old', 'new', 'zhOld', 'zhNew', 'reason', 'guide'];
 
 function check(p) {
+  if (p.guide != null) p.guide = +String(p.guide).replace(/^#?g/i, '');
   if (!p.file || typeof p.old !== 'string' || typeof p.new !== 'string' || !p.old || p.old === p.new) throw new Error('a proposal needs file, old and a different new');
   if ((p.zhOld == null) !== (p.zhNew == null)) throw new Error('give both zhOld and zhNew, or neither');
 }
@@ -96,7 +100,9 @@ function status(store, decisionsFile) {
   console.log(`pending ${n('pending')}, accept ${n('accept')}, reject ${n('reject')}, revise ${n('revise')}, conflict ${n('conflict')}, applied ${n('applied')}`);
   for (const r of rows) console.log(`#${r.id} r${r.rev} ${r.state}${r.comment ? '  comment: ' + r.comment : ''}`);
   const open = G.items.filter(g => !g.done);
-  if (open.length) { console.log(`instructions (指导) ${open.length}:`); for (const g of open) console.log(`  g${g.gid} on #${g.id} r${g.rev}: ${g.text}`); }
+  if (open.length) { console.log(`instructions (指导) ${open.length}:`); for (const g of open) console.log(g.block
+    ? `  #g${g.gid} on text in ${g.file}:${(g.lines || []).join('-')} (${g.lang}) "${g.quote}": ${g.text}`
+    : `  #g${g.gid} on #${g.id} r${g.rev}: ${g.text}`); }
   console.log(`submitted round ${S.seq}, handled ${S.handled}`);
 }
 
@@ -119,11 +125,11 @@ function handled(decisionsFile) {
 function reply(decisionsFile, gid, text) {
   const f = sibling(decisionsFile, 'guides.json');
   const G = readJson(f, { next: 1, items: [] });
-  const g = G.items.find(x => x.gid === +String(gid).replace(/^g/, ''));
+  const g = G.items.find(x => x.gid === +String(gid).replace(/^#?g/i, ''));
   if (!g) throw new Error('no instruction ' + gid);
   g.done = true; g.reply = text || ''; g.doneAt = new Date().toISOString();
   writeJson(f, G);
-  console.log('closed g' + g.gid);
+  console.log('closed #g' + g.gid);
 }
 
 function decide(store, decisionsFile, items) {

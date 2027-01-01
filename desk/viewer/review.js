@@ -1,15 +1,24 @@
 import { element, math, notice } from './paper.js';
+import { selectedPassage, markPassage, clearPassages, guideNumber } from './passages.js';
 
 const marksToggle = document.querySelector('#marks-toggle');
 const toggle = document.querySelector('#review-toggle');
 const countBadge = toggle.querySelector('span');
 const panel = document.querySelector('#proposals');
 const list = document.querySelector('#proposal-list');
+const openPassages = element('section', 'passage-list');
+const handledPassages = element('details', 'passage-list');
 const handoffButton = document.querySelector('#handoff');
 const more = document.querySelector('#more-handoff');
 const copy = document.querySelector('#copy-handoff');
 const statusLine = document.querySelector('#submit-status');
 const popup = document.querySelector('#proposal-popover');
+const selectionButton = document.querySelector('#selection-guide');
+const editor = document.querySelector('#guide-editor');
+const passageInput = editor.querySelector('textarea');
+const passageSend = editor.querySelector('.primary');
+const passages = new Map();
+let selection, locations, passageVersion, panelGuides;
 const labels = {
   pending: '待审', accept: '已接受', reject: '已拒绝',
   conflict: '冲突', applied: '已写入 Overleaf'
@@ -96,7 +105,7 @@ export function refreshDecisions() {
 }
 
 async function save(endpoint, body, item) {
-  const key = item?.p.id ?? 'submit';
+  const key = item?.p.id ?? endpoint;
   if (saving.has(key)) return;
   // Reconcile full snapshots if a read or another write overlaps this request.
   if (reading || saving.size) refreshNeeded = true;
@@ -121,8 +130,9 @@ async function save(endpoint, body, item) {
     } else {
       if (endpoint === 'guide') guides = next.items;
       else decisions = next;
-      if (!body.remove) drafts.delete(item.key);
+      if (item && !body.remove) drafts.delete(item.key);
     }
+    return true;
   } catch {
     notice(endpoint === 'submit' ? '提交失败，请重试' : '保存失败，请重试');
   } finally {
@@ -149,12 +159,22 @@ function currentWork() {
   return work.concat(guides.filter(g => !g.done));
 }
 
+function guideLabel(gid) {
+  return gid == null ? '指导' : '指导 ' + guideNumber(gid);
+}
+
+// Older assistant notes can refer to a guide as “指导 g4”.
+function assistantNote(text) {
+  return (text || '').replace(/指导\s*g(\d+)\b/g, (_, gid) => guideLabel(gid));
+}
+
 function handoff(work) {
   const groups = { accept: [], reject: [] };
   const instructions = [];
   for (const task of work) {
     if (task.decision) groups[task.decision].push('#' + task.id);
-    else instructions.push('#' + task.id + ' 指导：' + task.text);
+    else if (task.block != null) instructions.push(guideLabel(task.gid) + '（' + task.block + '）「' + task.quote + '」：' + task.text);
+    else instructions.push('#' + task.id + ' ' + guideLabel(task.gid) + '：' + task.text);
   }
   const parts = [];
   for (const [status, verb] of [['accept', '接受'], ['reject', '拒绝']]) {
@@ -220,18 +240,18 @@ function action(label, style, handler) {
 
 function showGuides(item) {
   const box = item.card.querySelector('.guides');
-  const entries = guides.filter(g => Number(g.id) === Number(item.p.id));
+  const entries = guides.filter(g => g.id != null && Number(g.id) === Number(item.p.id));
   const content = JSON.stringify(entries);
   if (item.guideContent !== content) {
     item.guideContent = content;
     box.replaceChildren();
     for (const g of entries) {
       const row = element('div', 'instruction');
-      const message = element('div', '', '指导：' + g.text);
+      const message = element('div', '', guideLabel(g.gid) + '：' + g.text);
       message.title = g.text;
       row.append(message);
       if (g.done) {
-        const reply = element('div', 'reply', '助手：' + (g.reply || '已处理'));
+        const reply = element('div', 'reply', '助手：' + assistantNote(g.reply || '已处理'));
         reply.title = reply.textContent;
         row.append(reply);
       } else {
@@ -355,6 +375,16 @@ function changeSummary(html, lang) {
   return summary;
 }
 
+function sectionTitle(location, jump) {
+  const section = location?.sections.at(-1);
+  const title = jump ? action('', 'section-link', jump) : element('span', 'section-name');
+  if (section) title.innerHTML = view === 'en' ? section.en : section.zh;
+  else title.textContent = '查看原文';
+  for (const node of title.querySelectorAll('[id]')) node.removeAttribute('id');
+  math(title, macros);
+  return title;
+}
+
 function makeCard(item, inPanel) {
   const { p, location, status } = item;
   const symbol = symbols[status];
@@ -365,19 +395,17 @@ function makeCard(item, inPanel) {
   const line = element('div', 'review-line');
   line.append(element('span', 'proposal-id', '#' + p.id));
   card.append(line);
+  if (p.guide != null) {
+    card.append(action('回应' + guideLabel(p.guide), 'guide-link', () => revealPassage(p.guide)));
+  }
 
   if (symbol) {
     card.classList.add('decided');
     line.append(element('span', 'decision-status', symbol + ' ' + labels[status]));
   }
-  const section = location?.sections.at(-1);
-  if (inPanel ? location : section && !symbol) {
-    const title = inPanel ? action('', 'section-link', () => reveal(item)) : element('span', 'section-name');
-    if (section) title.innerHTML = view === 'en' ? section.en : section.zh;
-    else title.textContent = '查看原文';
+  if (inPanel ? location : location?.sections.length && !symbol) {
+    const title = sectionTitle(location, inPanel ? () => reveal(item) : null);
     if (inPanel) title.title = '定位改动 #' + p.id;
-    for (const node of title.querySelectorAll('[id]')) node.removeAttribute('id');
-    math(title, macros);
     line.append(title);
   }
   if (symbol) {
@@ -396,8 +424,8 @@ function makeCard(item, inPanel) {
       reveal(item);
     };
   }
-  const reason = element('div', 'explanation', p.reason);
-  reason.title = p.reason || '';
+  const reason = element('div', 'explanation', assistantNote(p.reason));
+  reason.title = reason.textContent;
   card.append(reason);
   const summary = (view !== 'en' && changeSummary(p.zhDiff, 'zh')) || changeSummary(p.enDiff, 'en');
   if (summary) card.append(summary);
@@ -411,7 +439,30 @@ function makeCard(item, inPanel) {
   return card;
 }
 
+function syncPanelPassages() {
+  const entries = guides.filter(g => g.block != null);
+  const version = JSON.stringify(entries);
+  if (panelGuides !== version) {
+    panelGuides = version;
+    openPassages.replaceChildren();
+    handledPassages.replaceChildren();
+    for (const g of entries) {
+      (g.done ? handledPassages : openPassages).append(passageCard(g, true));
+    }
+    if (openPassages.childElementCount) {
+      openPassages.prepend(element('h3', '', '选文指导'));
+      if (!openPassages.isConnected) list.prepend(openPassages);
+    } else openPassages.remove();
+    if (handledPassages.childElementCount) {
+      handledPassages.prepend(element('summary', '', '已处理的选文指导 ' + handledPassages.childElementCount));
+      if (!handledPassages.isConnected) list.append(handledPassages);
+    } else handledPassages.remove();
+  }
+  for (const button of openPassages.querySelectorAll('.withdraw')) button.disabled = saving.has('guide');
+}
+
 function orderPanel() {
+  syncPanelPassages();
   // Keep the cards themselves (including open editors) across live updates.
   const cards = Array.from(items.values(), item => item.card).filter(card => card.parentNode === list);
   const decided = card => Number(!!symbols[card.dataset.state]);
@@ -432,7 +483,7 @@ function sync() {
   for (const item of items.values()) {
     const { p, location, card } = item;
     const waiting = !p.applied && !p.conflict && guides.some(g =>
-      !g.done && Number(g.id) === Number(p.id) && Number(g.rev) === Number(p.rev));
+      !g.done && g.id != null && Number(g.id) === Number(p.id) && Number(g.rev) === Number(p.rev));
     const status = waiting ? 'pending' : state(p);
     item.status = status;
     item.waiting = waiting;
@@ -445,6 +496,9 @@ function sync() {
     else card.replaceWith(makeCard(item, card.classList.contains('panel-card')));
   }
   updateMarks();
+  syncPassages();
+  marksToggle.hidden = toggle.hidden = !items.size && !guides.length;
+  if (toggle.hidden && !panel.hidden) showPanel(false);
   if (!panel.hidden) orderPanel();
   for (const dot of document.querySelectorAll('.proposal-dot')) dot.remove();
   for (const section of pending) {
@@ -466,6 +520,8 @@ function showPanel(open) {
   if (!open) {
     showMenu(false);
     for (const item of items.values()) item.card = null;
+    panelGuides = undefined;
+    handledPassages.open = false;
     list.replaceChildren();
   }
   panel.hidden = !open;
@@ -487,6 +543,19 @@ toggle.onclick = () => {
 };
 document.querySelector('#close-panel').onclick = () => showPanel(false);
 
+function revealPassage(gid) {
+  const guide = guides.find(g => g.block != null && String(g.gid) === String(gid));
+  if (!guide) return notice('未找到这条选文指导');
+  // Switching language rebuilds the columns and their marks synchronously.
+  if (locations.has(guide.block) && view !== 'both' && view !== guide.lang && !passages.has(String(gid))) {
+    showPanel(false);
+    document.querySelector(guide.lang === 'zh' ? '#views [data-lang=zh]' : '#views [data-lang=en]').click();
+  }
+  const passage = passages.get(String(gid));
+  if (passage) reveal(passage);
+  else notice('未找到这条指导对应的' + (guide.lang === 'zh' ? '中文' : '英文') + '段落');
+}
+
 function reveal(item) {
   showMarks(true);
   showPanel(false);
@@ -496,6 +565,162 @@ function reveal(item) {
   for (const node of targets) node.classList.add('review-flash');
   clearTimeout(flashTimer);
   flashTimer = setTimeout(() => targets.forEach(node => node.classList.remove('review-flash')), 1600);
+}
+
+function dismissSelection() {
+  selectionButton.hidden = editor.hidden = true;
+  selection = null;
+}
+
+function positionSelection() {
+  if (!selection) return;
+  const edge = document.querySelector('#toolbar').offsetHeight;
+  const rects = Array.from(selection.range.getClientRects()).filter(r => r.width && r.bottom > edge && r.top < innerHeight);
+  const floating = editor.hidden ? selectionButton : editor;
+  if (!rects.length) {
+    selectionButton.hidden = true;
+    return;
+  }
+  floating.hidden = false;
+  const first = rects[0], last = rects.at(-1);
+  const gap = 8;
+  const width = document.documentElement.clientWidth;
+  const height = floating.offsetHeight;
+  const above = first.top - edge, below = innerHeight - last.bottom;
+  const down = below >= height + gap || below >= above;
+  const x = (down ? last.right : first.left) - floating.offsetWidth / 2;
+  const y = down ? last.bottom + gap : first.top - height - gap;
+  floating.style.left = Math.max(gap, Math.min(width - floating.offsetWidth - gap, x)) + 'px';
+  floating.style.top = Math.max(edge, Math.min(innerHeight - height - gap, y)) + 'px';
+}
+addEventListener('scroll', positionSelection);
+addEventListener('resize', positionSelection);
+document.addEventListener('selectionchange', () => {
+  if (!editor.hidden) return;
+  selection = selectedPassage();
+  selectionButton.hidden = !selection;
+  if (selection) {
+    closePopup();
+    positionSelection();
+  }
+});
+selectionButton.onmousedown = event => event.preventDefault();
+selectionButton.onclick = () => {
+  if (!selection) return;
+  showPanel(false);
+  selectionButton.hidden = true;
+  editor.hidden = false;
+  editor.querySelector('.guide-quote').textContent = selection.body.quote;
+  passageInput.value = '';
+  passageSend.disabled = true;
+  positionSelection();
+  passageInput.focus({ preventScroll: true });
+};
+passageInput.oninput = () => passageSend.disabled = !passageInput.value.trim();
+passageInput.onkeydown = event => {
+  if (event.ctrlKey && event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    if (!passageSend.disabled) editor.requestSubmit();
+  }
+};
+editor.querySelector('[type=button]').onclick = dismissSelection;
+editor.onsubmit = async event => {
+  event.preventDefault();
+  const text = passageInput.value.trim();
+  if (!selection || !text || saving.has('guide')) return;
+  const current = selection;
+  const saved = await save('guide', { ...current.body, text });
+  if (selection !== current) return;
+  if (saved) {
+    dismissSelection();
+    showMarks(true);
+  } else passageInput.focus();
+};
+document.addEventListener('pointerdown', event => {
+  if (!editor.hidden && !editor.contains(event.target)) dismissSelection();
+});
+
+function passageCard(g, inPanel = false) {
+  const card = element('section', 'review-card');
+  const line = element('div', 'review-line');
+  card.append(line);
+  if (inPanel) {
+    card.classList.add('panel-card', 'jumpable');
+    const title = sectionTitle(locations.get(g.block), () => revealPassage(g.gid));
+    title.title = '定位' + guideLabel(g.gid);
+    title.setAttribute('aria-label', title.title + '，' + title.textContent);
+    line.append(element('span', 'proposal-id', guideNumber(g.gid)), title);
+    const quote = element('div', 'guide-quote', g.quote);
+    quote.lang = g.lang;
+    quote.title = g.quote;
+    card.append(quote);
+    card.onclick = event => {
+      if (!event.target.closest('button') && getSelection().isCollapsed) revealPassage(g.gid);
+    };
+  } else {
+    line.append(element('span', 'proposal-id', guideLabel(g.gid)),
+      element('span', 'waiting', g.done ? '助手已处理' : '等待助手'));
+  }
+  card.append(element('div', 'guide-message', g.text));
+  if (!g.done) {
+    (inPanel ? card : line).append(action('撤回', 'withdraw', () => save('guide', { gid: g.gid, remove: true })));
+  }
+  if (g.done && g.reply) card.append(element('div', 'guide-message reply', '助手：' + assistantNote(g.reply)));
+  return card;
+}
+
+function syncPassages() {
+  editor.querySelector('fieldset').disabled = saving.has('guide');
+  const entries = guides.filter(g => g.block != null);
+  // Reindex only when the passages or visible edits change. Unrelated live
+  // updates must not split selected text nodes or close an open hover card.
+  const version = JSON.stringify([entries.map(g => [g.gid, g.block, g.lang, g.quote]),
+    entries.length && Array.from(items.values(), item => item.status)]);
+  if (passageVersion !== version) {
+    if (anchor?.dataset.gid) closePopup();
+    passageVersion = version;
+    clearPassages();
+    passages.clear();
+    for (const g of entries) {
+      const row = locations?.get(g.block)?.row;
+      const column = row && [...row.querySelectorAll('.column')].find(c => c.lang === g.lang);
+      if (!column) continue;
+      const marks = markPassage(column, g);
+      marks.forEach(bindMark);
+      passages.set(String(g.gid), { marks });
+    }
+  }
+  for (const g of entries) {
+    const item = passages.get(String(g.gid));
+    if (!item) continue;
+    if (JSON.stringify(item.guide) !== JSON.stringify(g)) {
+      item.guide = g;
+      for (const mark of item.marks) mark.classList.toggle('handled', !!g.done);
+      const badge = item.marks[0];
+      badge.tabIndex = 0;
+      badge.setAttribute('role', 'button');
+      badge.setAttribute('aria-haspopup', 'dialog');
+      badge.setAttribute('aria-expanded', item.marks.includes(anchor));
+      badge.setAttribute('aria-label', guideLabel(g.gid) + '，' + (g.done ? '助手已处理' : '等待助手'));
+      if (anchor?.dataset.gid === String(g.gid)) popup.replaceChildren(passageCard(g));
+    }
+  }
+  if (anchor?.dataset.gid) {
+    const withdraw = popup.querySelector('.withdraw');
+    if (withdraw) withdraw.disabled = saving.has('guide');
+  }
+}
+
+function bindMark(mark) {
+  mark.onpointerenter = event => {
+    if (event.pointerType !== 'touch' && !event.buttons && !popup.contains(document.activeElement)) openPopup(mark);
+  };
+  mark.onpointerleave = event => { if (event.pointerType !== 'touch') leave(); };
+  mark.onfocus = () => openPopup(mark);
+  mark.onblur = leave;
+  mark.onclick = event => {
+    if (!event.target.closest('a, button') && event.target.closest('.prop, [data-gid]') === mark) openPopup(mark);
+  };
 }
 
 // Prefer the space below or above the whole inline range, including wrapped lines.
@@ -522,6 +747,11 @@ function position() {
     height = down ? below : above;
     y = down ? rect.bottom + gap : rect.top - gap - Math.min(h, above);
   }
+  // A passage can fill the viewport. Let its card overlap the highlight
+  // when there is no usable space around it.
+  if (anchor.dataset.gid && height < Math.min(h, 150)) {
+    height = innerHeight - 2 * gap;
+  }
   popup.style.maxHeight = Math.max(0, height) + 'px';
   popup.style.left = Math.max(gap, Math.min(width - w - gap, x)) + 'px';
   popup.style.top = Math.max(gap, Math.min(innerHeight - popup.offsetHeight - gap, y)) + 'px';
@@ -530,8 +760,8 @@ function position() {
 function closePopup() {
   clearTimeout(hideTimer);
   if (!anchor) return;
-  const item = items.get(anchor.dataset.prop);
-  item.card = null;
+  const item = markItem(anchor);
+  if (item.p) item.card = null;
   for (const mark of item.marks) {
     mark.classList.remove('linked');
     mark.setAttribute('aria-expanded', 'false');
@@ -540,15 +770,19 @@ function closePopup() {
   popup.hidden = true;
   popup.replaceChildren();
 }
+function markItem(mark) {
+  return mark.dataset.gid ? passages.get(mark.dataset.gid) : items.get(mark.dataset.prop);
+}
 function openPopup(mark) {
   clearTimeout(hideTimer);
-  if (!marksVisible || anchor === mark || !panel.hidden) return;
+  if (!marksVisible || anchor === mark || !panel.hidden || !editor.hidden || !selectionButton.hidden) return;
   closePopup();
   anchor = mark;
-  const item = items.get(mark.dataset.prop);
+  const item = markItem(mark);
   for (const node of item.marks) node.classList.add('linked');
-  mark.setAttribute('aria-expanded', 'true');
-  popup.replaceChildren(makeCard(item, false));
+  (item.guide ? item.marks[0] : mark).setAttribute('aria-expanded', 'true');
+  popup.setAttribute('aria-label', item.guide ? '选文指导' : '审阅改动');
+  popup.replaceChildren(item.guide ? passageCard(item.guide) : makeCard(item, false));
   popup.hidden = false;
   popup.scrollTop = 0;
   position();
@@ -577,6 +811,10 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
+    if (selection) {
+      dismissSelection();
+      return;
+    }
     if (!copy.hidden) {
       showMenu(false);
       more.focus();
@@ -587,7 +825,7 @@ document.addEventListener('keydown', event => {
     showPanel(false);
     return;
   }
-  if (marksVisible && event.target.matches('article .prop') && ['Enter', ' '].includes(event.key)) {
+  if (marksVisible && event.target.matches('article .prop, article .guide-badge') && ['Enter', ' '].includes(event.key)) {
     event.preventDefault();
     openPopup(event.target);
   }
@@ -601,17 +839,19 @@ document.addEventListener('keydown', event => {
   }
 });
 
-export function renderReviews(data, language, locations) {
+export function renderReviews(data, language, blockLocations) {
   const reopen = !panel.hidden;
+  dismissSelection();
   showPanel(false);
   items.clear();
+  locations = blockLocations;
+  passageVersion = undefined;
   view = language;
   macros = data.macros;
   for (const p of [...(data.proposals || [])].sort((a, b) => a.id - b.id)) {
     const location = locations.get(p.blockId);
     items.set(String(p.id), { p, key: p.id + '/' + p.rev, location, marks: [], card: null });
   }
-  marksToggle.hidden = toggle.hidden = !items.size;
   for (const mark of document.querySelectorAll('article .prop')) {
     const item = items.get(mark.dataset.prop);
     if (!item || item.p.applied || item.p.conflict) {
@@ -624,14 +864,8 @@ export function renderReviews(data, language, locations) {
     const badge = element('span', 'prop-badge');
     badge.setAttribute('aria-hidden', 'true');
     mark.prepend(badge);
-    mark.onpointerenter = event => {
-      if (event.pointerType !== 'touch' && !popup.contains(document.activeElement)) openPopup(mark);
-    };
-    mark.onpointerleave = event => { if (event.pointerType !== 'touch') leave(); };
-    mark.onfocus = () => openPopup(mark);
-    mark.onblur = leave;
-    mark.onclick = event => { if (!event.target.closest('a, button')) openPopup(mark); };
+    bindMark(mark);
   }
   sync();
-  if (reopen && items.size) showPanel(true);
+  if (reopen && !toggle.hidden) showPanel(true);
 }

@@ -99,6 +99,15 @@
     <article></article>
   </main>
   <div id="preview" hidden></div>
+  <button id="selection-guide" hidden>指导</button>
+  <form id="guide-editor" class="review-card" role="dialog" aria-label="选文指导" hidden>
+    <div class="guide-quote"></div>
+    <fieldset>
+      <textarea rows="3" maxlength="4000" aria-label="指导" placeholder="告诉助手这里要怎么改"></textarea>
+      <button type="submit" class="primary" disabled>发送</button>
+      <button type="button">取消</button>
+    </fieldset>
+  </form>
   <div id="proposal-popover" role="dialog" aria-label="审阅改动" hidden></div>
   <div id="toast" role="status"></div>
   <dialog id="zoom" aria-label="图表大图">

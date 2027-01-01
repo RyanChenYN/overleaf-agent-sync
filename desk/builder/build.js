@@ -207,7 +207,7 @@ function proposalViews(proposals, blocks, cache, aux) {
     const applied = !!p.applied;
     const needle = applied ? p.new : p.old;
     const hits = blocks.filter(b => b.file === p.file && b.src.includes(needle));
-    const v = { id: p.id, rev: p.rev, file: p.file, reason: p.reason || '', createdAt: p.createdAt || null,
+    const v = { id: p.id, rev: p.rev, file: p.file, reason: p.reason || '', guide: p.guide || null, createdAt: p.createdAt || null,
       applied: p.applied || null, conflict: p.conflict || null, history: (p.history || []).map(h => ({ rev: h.rev, reason: h.reason || '', comment: h.comment || '' })) };
     if (hits.length !== 1) {
       v.blockId = null;

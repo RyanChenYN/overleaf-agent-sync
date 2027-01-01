@@ -80,7 +80,7 @@ svg:not(.katex svg) {
 #views button { height: 32px; min-width: 72px; padding: 0 16px; color: var(--soft); border-radius: 999px; }
 #views button:hover { background: var(--panel); color: var(--ink); }
 #views button[aria-pressed=true] { background: var(--hover); color: var(--ink); }
-#preview, #proposals, #proposal-popover {
+#preview, #proposals, #proposal-popover, #guide-editor {
   position: fixed; background: var(--panel); border: 1px solid var(--rule);
   box-shadow: var(--shadow); border-radius: 14px; overflow: auto;
   overscroll-behavior: contain; scrollbar-width: thin; max-width: calc(100% - 20px);

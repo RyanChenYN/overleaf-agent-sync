@@ -6,7 +6,8 @@
 // "decisions" when data/decisions.json changes, "pdf" when output.pdf or zh.pdf (the Chinese PDF) changes.
 // POST /api/decision records the reader's decision on a proposed edit in data/decisions.json:
 //   { "id": 3, "rev": 1, "decision": "accept" | "reject" | "revise" | "clear", "comment": "..." }
-// POST /api/guide adds an instruction for the agent (data/guides.json); POST /api/submit marks a
+// POST /api/guide adds an instruction for the agent, on a proposal or on a passage the reader selected
+// (data/guides.json); POST /api/submit marks a
 // finished round (data/submit.json), which an agent waiting with `review.js wait` picks up.
 // The agent reads these files; nothing here touches the Overleaf project.
 const http = require('node:http');
@@ -76,18 +77,30 @@ function jsonPost(req, res, fn) {
 }
 
 // POST /api/guide { id, rev, text } adds an instruction for the agent about proposal #id;
+// { block, lang, quote, text } adds one about a passage the reader selected in the text
+// (block: the block id from paper.json; lang: "en" or "zh"; quote: the selected text as shown);
 // { gid, remove: true } withdraws one that the agent has not handled yet.
 function postGuide(req, res) {
   jsonPost(req, res, (b, fail) => {
     const G = readJsonFile(guidesFile, { next: 1, items: [] });
+    const text = typeof b.text === 'string' ? b.text.trim().slice(0, 4000) : '';
     if (b.remove) {
       const g = G.items.find(x => x.gid === Number(b.gid));
       if (!g) return fail(404, 'no such guide');
       if (g.done) return fail(409, 'already handled');
       G.items = G.items.filter(x => x !== g);
+    } else if (b.block != null) {
+      // file and lines come from paper.json, not from the page
+      const paper = readJsonFile(path.join(dataDir, 'paper.json'), { blocks: [] });
+      const blk = (paper.blocks || []).find(x => x.id === String(b.block));
+      if (!blk) return fail(404, 'no such block');
+      const quote = typeof b.quote === 'string' ? b.quote.replace(/\s+/g, ' ').trim().slice(0, 2000) : '';
+      if (!quote) return fail(400, 'empty selection');
+      if (!text) return fail(400, 'empty');
+      G.items.push({ gid: G.next++, block: blk.id, file: blk.file, lines: blk.lines, lang: b.lang === 'zh' ? 'zh' : 'en',
+        quote, text, at: new Date().toISOString(), done: false });
     } else {
       const id = Number(b.id), rev = Number(b.rev);
-      const text = typeof b.text === 'string' ? b.text.trim().slice(0, 4000) : '';
       if (!Number.isInteger(id) || id < 1 || !Number.isInteger(rev) || rev < 1) return fail(400, 'bad id or rev');
       if (!text) return fail(400, 'empty');
       G.items.push({ gid: G.next++, id, rev, text, at: new Date().toISOString(), done: false });
