@@ -70,7 +70,7 @@ npm link             # 可选：让 overleaf-agent-sync 命令在任何目录都
 overleaf-agent-sync login
 ```
 
-它会打开一个浏览器窗口，显示 Overleaf 登录页；你登录之后，会话就保存下来，以后一直沿用。如果你在用 VS Code 插件 [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) 并已登录，工具会自动借用它的登录，这一步可以跳过。
+它会打开一个浏览器窗口，显示 Overleaf 登录页；你登录之后，会话就保存下来，以后一直沿用。这个窗口有自己固定的浏览器配置：如果你让浏览器保存了密码，下次登录时它会自动填好；但仍由你自己点登录，所以可以换账号。如果你在用 VS Code 插件 [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) 并已登录，工具会自动借用它的登录，这一步可以跳过。
 
 ## 用法
 
@@ -115,7 +115,7 @@ oas Desk 是论文的本地阅读页，`npm install` 时会一起装好。运行
 
 - **这不是 Overleaf 的官方接口。** 它用的是网页编辑器的内部协议，Overleaf 随时可能修改。
 - **Overleaf 的[可接受使用政策](https://www.overleaf.com/legal#Use)** 要求使用方式与"正常的人工操作"一致，不能把 Overleaf 当作外部系统的处理引擎或 API。请只在自己的项目上、以接近人工的频率使用；不要循环调用、批量操作大量项目，或把它当作某个服务的后端。使用后果由使用者自负。
-- **登录信息只留在你的电脑上。** `login` 在一个临时浏览器配置里进行，只读取 Overleaf 自己的 Cookie。Cookie 和 CSRF 令牌只发给 Overleaf 服务器，从不打印；磁盘上唯一的一份是 `~/.overleaf-agent-sync/session.json`，只有你本人可以读取。
+- **登录信息只留在你的电脑上。** `login` 在一个独立于你日常浏览器的专用配置里进行，只读取 Overleaf 自己的 Cookie，读完后再从这个配置里清除。Cookie 和 CSRF 令牌只发给 Overleaf 服务器，从不打印；磁盘上唯一的一份是 `~/.overleaf-agent-sync/session.json`，只有你本人可以读取。
 - 不支持修订模式、批注、重命名和项目共享设置。
 
 ## 参考
@@ -163,7 +163,7 @@ oas Desk 是论文的本地阅读页，`npm install` 时会一起装好。运行
 <details>
 <summary><b>实现原理</b></summary>
 
-1. `login` 用一个临时配置启动 Chromium 内核的浏览器，打开 Overleaf 登录页，通过 Chrome DevTools Protocol（Chrome 开发者工具协议）等你登录完成，然后只读取 Overleaf 的 Cookie 和 CSRF 令牌并保存。没有这个文件时，工具退回到 Overleaf Workshop 的登录，以只读方式从 VS Code 的状态数据库里读取。
+1. `login` 用一个专用配置（`~/.overleaf-agent-sync/browser-profile`，保留下来以便记住密码，每次登录前后都清除 Overleaf 的 Cookie）启动 Chromium 内核的浏览器，打开 Overleaf 登录页，通过 Chrome DevTools Protocol（Chrome 开发者工具协议）等你登录完成，然后只读取 Overleaf 的 Cookie 和 CSRF 令牌并保存。没有这个文件时，工具退回到 Overleaf Workshop 的登录，以只读方式从 VS Code 的状态数据库里读取。
 2. 通过 Socket.IO 连接（Overleaf 维护的 socket.io-client 0.9 分支）加入项目，服务器返回项目文件树。文档用 `joinDoc` 读取，用 `applyOtUpdate` 修改；修改内容是用 diff-match-patch 算出的 OT 操作（操作变换，即"在某个位置插入或删除一段文字"）。
 3. 建文件夹、上传、删除、下载二进制文件、编译和设置主文档，用的是网页编辑器同样的 HTTP 接口。
 

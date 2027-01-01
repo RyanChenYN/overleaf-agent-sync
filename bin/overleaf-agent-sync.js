@@ -26,8 +26,10 @@ Usage:
 
 <project> is the project id or its URL, e.g. https://www.overleaf.com/project/<id>
 
-Login: "login" saves the session this tool uses. If you already use the Overleaf Workshop
-VS Code extension, its login is reused automatically instead.
+Login: "login" saves the session this tool uses. Its browser window keeps its own profile in
+~/.overleaf-agent-sync/browser-profile, so the browser can fill in the account you saved there
+last time; you still sign in yourself, and can switch account. If you already use the
+Overleaf Workshop VS Code extension, its login is reused automatically instead.
 
 Options:
   --server <url>    Overleaf server (default https://www.overleaf.com)
@@ -68,9 +70,10 @@ function projectIdFrom(s) {
 
   if (cmd === 'login') {
     const { login } = require('../lib/login');
-    process.stderr.write('Opening a browser window. Log in to Overleaf there; this finishes on its own.\n');
+    process.stderr.write('Opening a browser window. Log in to Overleaf there (the browser may fill in the account saved last time); this finishes on its own.\n');
     const id = await login({ server: opts.server, browserPath: opts.browser,
-      onPrompt: () => process.stderr.write('Waiting for you to sign in...\n') });
+      onPrompt: () => process.stderr.write('Waiting for you to sign in...\n'),
+      onSaveWait: s => process.stderr.write(`Signed in. If the browser offers to save your password, choose Save. The window closes in ${s} seconds, or close it yourself.\n`) });
     if (!id.cookies) throw new Error('Login did not complete.');
     if (!id.csrfToken) process.stderr.write('warning: could not read a CSRF token; edits may fail. Run login again.\n');
     const file = saveIdentity(id.host, id);

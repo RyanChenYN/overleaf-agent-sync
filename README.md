@@ -68,7 +68,7 @@ Without `npm link`, run `node bin/overleaf-agent-sync.js ...` instead of `overle
 overleaf-agent-sync login
 ```
 
-A browser window opens at the Overleaf login page; after you sign in, the session is saved and reused from then on. If you use the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension and are logged in there, its login is picked up automatically and this step can be skipped.
+A browser window opens at the Overleaf login page; after you sign in, the session is saved and reused from then on. The window keeps its own browser profile, so if you let the browser save your password, it fills it in the next time you log in; you still sign in yourself, so you can switch account. If you use the [Overleaf Workshop](https://github.com/overleaf-workshop/overleaf-workshop) VS Code extension and are logged in there, its login is picked up automatically and this step can be skipped.
 
 ## Usage
 
@@ -113,7 +113,7 @@ Details for agents and users: [desk/README.md](desk/README.md).
 
 - **This is not an official Overleaf API.** It speaks the same protocol as the web editor, which Overleaf can change at any time.
 - **Overleaf's [Acceptable Use Policy](https://www.overleaf.com/legal#Use)** says use must be "consistent with normal, manual human interaction" and must not turn Overleaf into a processing engine or API for external systems. Use it on your own projects at a human pace. Do not run it in loops, on many projects, or as a backend for a service. You are responsible for how you use it.
-- **Your login stays on your machine.** `login` uses a throwaway browser profile and reads only Overleaf's own cookies. The cookie and CSRF token are sent only to the Overleaf server and never printed; the single copy on disk is `~/.overleaf-agent-sync/session.json`, readable only by you.
+- **Your login stays on your machine.** `login` uses a browser profile of its own, separate from your everyday one, and reads only Overleaf's own cookies; it clears them from that profile again afterwards. The cookie and CSRF token are sent only to the Overleaf server and never printed; the single copy on disk is `~/.overleaf-agent-sync/session.json`, readable only by you.
 - Track changes, comments, renaming and project sharing are not supported.
 
 ## Reference
@@ -161,7 +161,7 @@ Exit codes: `0` success, `1` some file did not match / a push stopped / compile 
 <details>
 <summary><b>How it works</b></summary>
 
-1. `login` launches a Chromium-based browser with a throwaway profile at the Overleaf login page, waits (over the Chrome DevTools Protocol) until you have signed in, then reads only Overleaf's cookies and CSRF token and saves them. Without that file, the tool falls back to the Overleaf Workshop login, which it reads read-only from VS Code's state database.
+1. `login` launches a Chromium-based browser with its own profile (`~/.overleaf-agent-sync/browser-profile`, kept for saved passwords, with Overleaf's cookies cleared before and after each login) at the Overleaf login page, waits (over the Chrome DevTools Protocol) until you have signed in, then reads only Overleaf's cookies and CSRF token and saves them. Without that file, the tool falls back to the Overleaf Workshop login, which it reads read-only from VS Code's state database.
 2. A Socket.IO connection (Overleaf's fork of socket.io-client 0.9) joins the project, and the server answers with the project tree. Documents are read with `joinDoc` and edited with `applyOtUpdate`, using operational-transformation edits (insert or delete text at a position) computed with diff-match-patch.
 3. Folders, uploads, deletes, binary downloads, compiling and the main-document setting use the same HTTP endpoints as the web editor.
 
