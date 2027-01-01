@@ -47,7 +47,7 @@ Keep LaTeX commands, math, `\cite`, `\ref` and `\label` exactly as in the Englis
 
 ## Reviewing proposed edits
 
-The agent proposes edits; the user decides on the page; only accepted edits are written back.
+The agent proposes edits; the user decides on the page; only accepted edits are written back. When the user has chosen oas Desk mode (SKILL.md asks at the start), this is the route for every edit to the paper's text, including edits the user asks for in chat; only files the page does not show (bibliography, figures, style files) are approved in chat.
 
 On the page, each proposal is marked in the text with a fixed number (#1, #2, ...). Hovering shows the agent's note and the actions: 接受 (accept), 拒绝 (reject) and 指导 (an instruction for the agent, e.g. "shorter" or "do the same in Section 3"). A decision can be undone (撤回) until it is written back. While an instruction waits for the agent, the proposal shows only 指导 and the instruction's own 撤回 (withdraw); 接受 and 拒绝 come back with the agent's next version. When done, the user clicks 提交给助手 (submit).
 
