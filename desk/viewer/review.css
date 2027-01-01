@@ -60,11 +60,11 @@
   border: 1px solid var(--border); padding: 1px 6px; border-radius: 999px;
 }
 .prop-badge::before { content: "#" attr(data-number) "\2060"; }
-.prop ins {
+.prop ins, .edit-new::before {
   color: var(--green-text); text-decoration: underline; text-underline-offset: .17em;
 }
-.prop del { color: var(--deletion); text-decoration: line-through; }
-.prop :is(del + ins, ins + del) { margin-inline-start: .2em; }
+.prop del, article:not(.marks-hidden) .edit-old { color: var(--deletion); text-decoration: line-through; }
+.prop :is(del + ins, ins + del), article:not(.marks-hidden) .edit-old + .edit-new { margin-inline-start: .2em; }
 .prop[role=button] :is(ins, del) :is(a, .foot) { color: inherit; }
 .prop[data-state=accept] del, .prop[data-state=reject] ins { display: none; }
 .prop:is([data-state=accept], [data-state=reject]) {
@@ -90,12 +90,22 @@ article:not(.marks-hidden) .review-flash:not(:focus-visible) { outline: 1px soli
 .marks-hidden .prop .prop-badge, .marks-hidden .prop-hint { display: none; }
 
 /* Passage instructions */
-#selection-guide {
-  position: fixed; z-index: 8; padding: 6px 14px; box-shadow: var(--shadow);
-  color: var(--on-green); background: var(--green); user-select: none;
+#selection-actions {
+  position: fixed; z-index: 8; display: flex; gap: 4px; user-select: none;
 }
-#selection-guide:hover { background: var(--green-hover); }
+#selection-actions button {
+  padding: 6px 14px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); box-shadow: var(--shadow);
+}
+#selection-actions button:hover { background: var(--hover); }
 #guide-editor { z-index: 8; width: 352px; max-height: calc(100dvh - var(--header) - 8px); }
+#edit-hint { margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--soft); }
+#edit-note {
+  width: 100%; padding: 5px 2px; background: transparent; border: 0;
+  border-bottom: 1px solid var(--rule); font-size: 13px; cursor: text; margin-bottom: 4px;
+}
+#edit-note::placeholder { color: var(--soft); }
+article:not(.marks-hidden) .edit-new::before { content: attr(data-insert); }
 .guide-quote {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
   border-left: 2px solid var(--green); padding-left: 10px; color: var(--soft); line-height: 1.6;
@@ -157,7 +167,7 @@ article:not(.marks-hidden) .guide-mark.handled {
 .review-line { flex-wrap: wrap; gap: 10px; }
 .review-line strong { white-space: nowrap; }
 .review-card .review-line { flex-wrap: nowrap; gap: 8px; }
-.proposal-id, .revision { flex: none; color: var(--tertiary-text); font-size: 12px; }
+.proposal-id, .revision, .quote-missing { flex: none; color: var(--tertiary-text); font-size: 12px; }
 .section-link, .section-name {
   min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-weight: 600; text-align: start;
@@ -204,6 +214,13 @@ article:not(.marks-hidden) .guide-mark.handled {
 .change-summary { margin-top: 7px; line-height: 1.65; color: var(--tertiary-text); overflow-x: auto; }
 .change-summary del { color: var(--deletion); }
 .change-summary ins { color: var(--green-text); text-decoration: none; }
+.edit-summary { color: var(--ink); white-space: pre-wrap; overflow: hidden; }
+.edit-summary:not(.expanded) {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+}
+.edit-summary del + ins { margin-inline-start: .25em; }
+.edit-toggle { font-size: 12px; color: var(--green-text); min-height: 24px; }
+.edit-toggle:hover { text-decoration: underline; }
 .panel-card :is(.instruction, .feedback) {
   margin-top: 8px; padding: 0; border: 0; background: none; font-size: 12px; color: var(--tertiary-text);
 }

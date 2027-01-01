@@ -99,11 +99,17 @@
     <article></article>
   </main>
   <div id="preview" hidden></div>
-  <button id="selection-guide" hidden>指导</button>
+  <div id="selection-actions" hidden>
+    <button id="selection-guide">指导</button>
+    <button id="selection-edit">改写</button>
+  </div>
   <form id="guide-editor" class="review-card" role="dialog" aria-label="选文指导" hidden>
+    <strong hidden>改写</strong>
+    <div id="edit-hint" hidden>助手会让英文表达这个意思，并用你的中文作译文</div>
     <div class="guide-quote"></div>
     <fieldset>
       <textarea rows="3" maxlength="4000" aria-label="指导" placeholder="告诉助手这里要怎么改"></textarea>
+      <input id="edit-note" maxlength="4000" aria-label="备注" placeholder="备注（可选）" hidden>
       <button type="submit" class="primary" disabled>发送</button>
       <button type="button">取消</button>
     </fieldset>

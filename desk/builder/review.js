@@ -10,6 +10,9 @@
 //                                                                  then print what to do (run it in the background)
 //   node review.js handled <decisions.json>                        mark the submitted round as processed
 //   node review.js reply   <decisions.json> <gid> "<text>"         answer an instruction (指导) and close it
+//   node review.js zhfix   <zh-cache.json> <block> "<zhOld>" "<zhNew>"
+//                                                                  correct the Chinese of one block only
+//                                                                  (the English stays); rebuild afterwards
 //   (guides.json and submit.json live next to decisions.json)
 //   node review.js stage   <proposals.json> <decisions.json> --src <dir> --main <main.tex>
 //                          --remote <folder in the Overleaf project> --work <dir>
@@ -25,6 +28,7 @@
 // the instruction (#g5) the proposal answers.
 // Instructions (指导) come from the page: on a proposal ({id, rev, text}), or on a passage the reader
 // selected ({block, file, lines, lang, quote, text}; quote is the selected text as shown on the page).
+// An edit (改写) is a passage instruction with `edit`: the reader's own new wording for the quote.
 // Numbers never change and are never reused. A revision keeps its number and raises `rev`.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -100,7 +104,9 @@ function status(store, decisionsFile) {
   console.log(`pending ${n('pending')}, accept ${n('accept')}, reject ${n('reject')}, revise ${n('revise')}, conflict ${n('conflict')}, applied ${n('applied')}`);
   for (const r of rows) console.log(`#${r.id} r${r.rev} ${r.state}${r.comment ? '  comment: ' + r.comment : ''}`);
   const open = G.items.filter(g => !g.done);
-  if (open.length) { console.log(`instructions (指导) ${open.length}:`); for (const g of open) console.log(g.block
+  if (open.length) { console.log(`instructions (指导) ${open.length}:`); for (const g of open) console.log(g.edit != null
+    ? `  #g${g.gid} edit in ${g.file}:${(g.lines || []).join('-')} block ${g.block} (${g.lang}) "${g.quote}" -> "${g.edit}"${g.text ? '  note: ' + g.text : ''}`
+    : g.block
     ? `  #g${g.gid} on text in ${g.file}:${(g.lines || []).join('-')} (${g.lang}) "${g.quote}": ${g.text}`
     : `  #g${g.gid} on #${g.id} r${g.rev}: ${g.text}`); }
   console.log(`submitted round ${S.seq}, handled ${S.handled}`);
@@ -130,6 +136,18 @@ function reply(decisionsFile, gid, text) {
   g.done = true; g.reply = text || ''; g.doneAt = new Date().toISOString();
   writeJson(f, G);
   console.log('closed #g' + g.gid);
+}
+
+function zhfix(cacheFile, block, zhOld, zhNew) {
+  const cache = readJson(cacheFile, null);
+  const e = cache && cache[block];
+  if (!e || !e.zh) throw new Error('no Chinese for block ' + block);
+  if (!zhOld || zhOld === zhNew) throw new Error('give the old Chinese and a different new one');
+  const n = count(e.zh, zhOld);
+  if (n !== 1) throw new Error(`the old Chinese occurs ${n} times in block ${block}; give a longer piece`);
+  e.zh = e.zh.replace(zhOld, () => zhNew); e.from = 'reader';
+  writeJson(cacheFile, cache);
+  console.log('corrected the Chinese of block', block);
 }
 
 function decide(store, decisionsFile, items) {
@@ -241,7 +259,8 @@ try {
   else if (cmd === 'wait') wait(pos[0], pos[1]);
   else if (cmd === 'handled') handled(pos[0]);
   else if (cmd === 'reply') reply(pos[0], pos[1], pos[2]);
+  else if (cmd === 'zhfix') zhfix(pos[0], pos[1], pos[2], pos[3]);
   else if (cmd === 'stage') stage(pos[0], pos[1]);
   else if (cmd === 'done') done(pos[0]);
-  else { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 30).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 1; }
+  else { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 32).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 1; }
 } catch (e) { console.error(e.message); process.exitCode = 1; }

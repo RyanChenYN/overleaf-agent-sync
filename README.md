@@ -104,7 +104,7 @@ oas Desk is a local reading page for your paper, installed together with the res
 
 - **Three ways to read.** English, Chinese, or both side by side, with the paper's own numbering, citations and figures from Overleaf's compile; no local TeX needed.
 - **Live.** With `--watch` the page follows co-authors' edits by itself.
-- **Review in the text.** The agent's edits are numbered and marked on the sentences they change. Accept, reject, or tell the agent what to change; select any passage to ask for a change there; a decision can be withdrawn until it is written back. The eye button hides the marks for a clean read.
+- **Review in the text.** The agent's edits are numbered and marked on the sentences they change. Accept, reject, or tell the agent what to change; select any passage to ask for a change there, or rewrite it yourself with 改写; a decision can be withdrawn until it is written back. The eye button hides the marks for a clean read.
 - **Chinese PDF.** `--zh-pdf` compiles the whole paper in Chinese on Overleaf, in the paper's own template. Compile time follows the project owner's plan, so on a free plan a long paper may time out.
 
 Details for agents and users: [desk/README.md](desk/README.md).

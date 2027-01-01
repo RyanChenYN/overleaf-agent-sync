@@ -1,5 +1,5 @@
 import { element, math, notice } from './paper.js';
-import { selectedPassage, markPassage, clearPassages, guideNumber } from './passages.js';
+import { selectedPassage, findQuote, markPassage, clearPassages, guideNumber, editChanges } from './passages.js';
 
 const marksToggle = document.querySelector('#marks-toggle');
 const toggle = document.querySelector('#review-toggle');
@@ -13,9 +13,11 @@ const more = document.querySelector('#more-handoff');
 const copy = document.querySelector('#copy-handoff');
 const statusLine = document.querySelector('#submit-status');
 const popup = document.querySelector('#proposal-popover');
-const selectionButton = document.querySelector('#selection-guide');
+const selectionActions = document.querySelector('#selection-actions');
+const guideButton = document.querySelector('#selection-guide');
 const editor = document.querySelector('#guide-editor');
 const passageInput = editor.querySelector('textarea');
+const editNote = editor.querySelector('#edit-note');
 const passageSend = editor.querySelector('.primary');
 const passages = new Map();
 let selection, locations, passageVersion, panelGuides;
@@ -160,7 +162,9 @@ function currentWork() {
 }
 
 function guideLabel(gid) {
-  return gid == null ? '指导' : '指导 ' + guideNumber(gid);
+  if (gid == null) return '指导';
+  const guide = guides.find(g => String(g.gid) === String(gid));
+  return (guide?.edit ? '改写 ' : '指导 ') + guideNumber(gid);
 }
 
 // Older assistant notes can refer to a guide as “指导 g4”.
@@ -173,8 +177,11 @@ function handoff(work) {
   const instructions = [];
   for (const task of work) {
     if (task.decision) groups[task.decision].push('#' + task.id);
-    else if (task.block != null) instructions.push(guideLabel(task.gid) + '（' + task.block + '）「' + task.quote + '」：' + task.text);
-    else instructions.push('#' + task.id + ' ' + guideLabel(task.gid) + '：' + task.text);
+    else if (task.block != null) {
+      const change = task.edit ? ' → 「' + task.edit + '」' : '';
+      const note = task.text ? '：' + task.text : '';
+      instructions.push(guideLabel(task.gid) + '（' + task.block + '）「' + task.quote + '」' + change + note);
+    } else instructions.push('#' + task.id + ' ' + guideLabel(task.gid) + '：' + task.text);
   }
   const parts = [];
   for (const [status, verb] of [['accept', '接受'], ['reject', '拒绝']]) {
@@ -492,8 +499,11 @@ function sync() {
       for (const section of location?.sections || []) pending.add(section);
     }
     if (!card) continue;
-    if (card.dataset.state === status) actions(item);
-    else card.replaceWith(makeCard(item, card.classList.contains('panel-card')));
+    if (card.dataset.state === status) {
+      // The guide snapshot can arrive after the proposal card is already open.
+      if (p.guide != null) card.querySelector('.guide-link').textContent = '回应' + guideLabel(p.guide);
+      actions(item);
+    } else card.replaceWith(makeCard(item, card.classList.contains('panel-card')));
   }
   updateMarks();
   syncPassages();
@@ -553,6 +563,7 @@ function revealPassage(gid) {
   }
   const passage = passages.get(String(gid));
   if (passage) reveal(passage);
+  else if (locations.has(guide.block)) reveal({ location: locations.get(guide.block), marks: [] });
   else notice('未找到这条指导对应的' + (guide.lang === 'zh' ? '中文' : '英文') + '段落');
 }
 
@@ -567,8 +578,13 @@ function reveal(item) {
   flashTimer = setTimeout(() => targets.forEach(node => node.classList.remove('review-flash')), 1600);
 }
 
+const pointers = new Set();
+let selectionTimer;
+
 function dismissSelection() {
-  selectionButton.hidden = editor.hidden = true;
+  clearTimeout(selectionTimer);
+  selectionTimer = null;
+  selectionActions.hidden = editor.hidden = true;
   selection = null;
 }
 
@@ -576,9 +592,9 @@ function positionSelection() {
   if (!selection) return;
   const edge = document.querySelector('#toolbar').offsetHeight;
   const rects = Array.from(selection.range.getClientRects()).filter(r => r.width && r.bottom > edge && r.top < innerHeight);
-  const floating = editor.hidden ? selectionButton : editor;
+  const floating = editor.hidden ? selectionActions : editor;
   if (!rects.length) {
-    selectionButton.hidden = true;
+    selectionActions.hidden = true;
     return;
   }
   floating.hidden = false;
@@ -588,36 +604,77 @@ function positionSelection() {
   const height = floating.offsetHeight;
   const above = first.top - edge, below = innerHeight - last.bottom;
   const down = below >= height + gap || below >= above;
-  const x = (down ? last.right : first.left) - floating.offsetWidth / 2;
+  const x = (down ? last.right : first.left) - (editor.hidden ? guideButton : editor).offsetWidth / 2;
   const y = down ? last.bottom + gap : first.top - height - gap;
   floating.style.left = Math.max(gap, Math.min(width - floating.offsetWidth - gap, x)) + 'px';
   floating.style.top = Math.max(edge, Math.min(innerHeight - height - gap, y)) + 'px';
 }
 addEventListener('scroll', positionSelection);
 addEventListener('resize', positionSelection);
-document.addEventListener('selectionchange', () => {
-  if (!editor.hidden) return;
+
+function showSelection() {
+  selectionTimer = null;
+  if (!editor.hidden || pointers.size) return;
   selection = selectedPassage();
-  selectionButton.hidden = !selection;
+  selectionActions.hidden = !selection;
   if (selection) {
+    selection.source = getSelection().getRangeAt(0);
     closePopup();
     positionSelection();
   }
+}
+document.addEventListener('pointerdown', event => {
+  if (selectionActions.contains(event.target) || editor.contains(event.target)) return;
+  pointers.add(event.pointerId);
+  dismissSelection();
 });
-selectionButton.onmousedown = event => event.preventDefault();
-selectionButton.onclick = () => {
+function endPointer(event) {
+  if (pointers.delete(event.pointerId)) showSelection();
+}
+document.addEventListener('pointerup', endPointer);
+document.addEventListener('pointercancel', endPointer);
+document.addEventListener('selectionchange', () => {
+  if (!editor.hidden || pointers.size) return;
+  const current = getSelection();
+  if (!current.isCollapsed && current.getRangeAt(0) === selection?.source) return;
+  dismissSelection();
+  if (!current.isCollapsed) selectionTimer = setTimeout(showSelection, 250);
+});
+selectionActions.onmousedown = event => event.preventDefault();
+guideButton.onclick = () => openEditor(false);
+document.querySelector('#selection-edit').onclick = () => openEditor(true);
+
+function openEditor(editing) {
   if (!selection) return;
   showPanel(false);
-  selectionButton.hidden = true;
+  selectionActions.hidden = true;
   editor.hidden = false;
-  editor.querySelector('.guide-quote').textContent = selection.body.quote;
-  passageInput.value = '';
+  const { quote, lang } = selection.body;
+  selection.editing = editing;
+  editor.setAttribute('aria-label', editing ? '改写' : '选文指导');
+  editor.querySelector('strong').hidden = editNote.hidden = !editing;
+  editor.querySelector('#edit-hint').hidden = !editing || lang !== 'zh';
+  const original = editor.querySelector('.guide-quote');
+  original.hidden = editing;
+  original.textContent = quote;
+  editNote.value = '';
+  passageInput.setAttribute('aria-label', editing ? '改写' : '指导');
+  passageInput.placeholder = editing ? '输入修改后的文字' : '告诉助手这里要怎么改';
+  passageInput.value = editing ? quote : '';
   passageSend.disabled = true;
   positionSelection();
   passageInput.focus({ preventScroll: true });
-};
-passageInput.oninput = () => passageSend.disabled = !passageInput.value.trim();
-passageInput.onkeydown = event => {
+  passageInput.setSelectionRange(passageInput.value.length, passageInput.value.length);
+}
+
+function passageValue() {
+  const value = passageInput.value.trim();
+  if (!selection?.editing) return value;
+  const edit = value.replace(/\s+/g, ' ');
+  return edit === selection.body.quote ? '' : edit;
+}
+passageInput.oninput = () => passageSend.disabled = !passageValue();
+editor.onkeydown = event => {
   if (event.ctrlKey && event.key === 'Enter' && !event.isComposing) {
     event.preventDefault();
     if (!passageSend.disabled) editor.requestSubmit();
@@ -626,19 +683,59 @@ passageInput.onkeydown = event => {
 editor.querySelector('[type=button]').onclick = dismissSelection;
 editor.onsubmit = async event => {
   event.preventDefault();
-  const text = passageInput.value.trim();
-  if (!selection || !text || saving.has('guide')) return;
+  const value = passageValue();
+  if (!selection || !value || saving.has('guide')) return;
   const current = selection;
-  const saved = await save('guide', { ...current.body, text });
+  const fields = current.editing ? { edit: value, text: editNote.value.trim() } : { text: value };
+  const saved = await save('guide', { ...current.body, ...fields });
   if (selection !== current) return;
   if (saved) {
     dismissSelection();
     showMarks(true);
   } else passageInput.focus();
 };
-document.addEventListener('pointerdown', event => {
-  if (!editor.hidden && !editor.contains(event.target)) dismissSelection();
-});
+
+function editSummary(g) {
+  const summary = element('div', 'change-summary edit-summary');
+  summary.lang = g.lang;
+  let cursor = 0;
+  for (const { start, before, after } of editChanges(g)) {
+    if (start > cursor) summary.append(g.quote.slice(cursor, start));
+    if (before) summary.append(element('del', '', before));
+    if (after) summary.append(element('ins', '', after));
+    cursor = start + before.length;
+  }
+  summary.append(g.quote.slice(cursor));
+
+  const toggle = action('展开全文', 'edit-toggle', () => {
+    const expanded = summary.classList.toggle('expanded');
+    toggle.textContent = expanded ? '收起' : '展开全文';
+    toggle.setAttribute('aria-expanded', expanded);
+    position();
+  });
+  toggle.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  // Handled cards may first become measurable when their group is opened.
+  new ResizeObserver(() => {
+    toggle.hidden = !summary.classList.contains('expanded') && summary.scrollHeight <= summary.clientHeight;
+  }).observe(summary);
+  const container = element('div');
+  container.append(summary, toggle);
+  return container;
+}
+
+function quoteMissing(g) {
+  const passage = passages.get(String(g.gid));
+  if (passage) return !passage.marks.length;
+  // In single-language view, check the other language without changing the view.
+  const column = locations.get(g.block)?.column(g.lang);
+  if (!column || column.lang !== g.lang) return true;
+  for (const mark of column.querySelectorAll('.prop')) {
+    const item = activeProposal(mark);
+    if (item) mark.dataset.state = item.status;
+  }
+  return !findQuote(column, g.quote);
+}
 
 function passageCard(g, inPanel = false) {
   const card = element('section', 'review-card');
@@ -650,10 +747,7 @@ function passageCard(g, inPanel = false) {
     title.title = '定位' + guideLabel(g.gid);
     title.setAttribute('aria-label', title.title + '，' + title.textContent);
     line.append(element('span', 'proposal-id', guideNumber(g.gid)), title);
-    const quote = element('div', 'guide-quote', g.quote);
-    quote.lang = g.lang;
-    quote.title = g.quote;
-    card.append(quote);
+    if (!g.done && quoteMissing(g)) line.append(element('span', 'quote-missing', '原文已变化'));
     card.onclick = event => {
       if (!event.target.closest('button') && getSelection().isCollapsed) revealPassage(g.gid);
     };
@@ -661,7 +755,14 @@ function passageCard(g, inPanel = false) {
     line.append(element('span', 'proposal-id', guideLabel(g.gid)),
       element('span', 'waiting', g.done ? '助手已处理' : '等待助手'));
   }
-  card.append(element('div', 'guide-message', g.text));
+  if (g.edit) card.append(editSummary(g));
+  else if (inPanel) {
+    const quote = element('div', 'guide-quote', g.quote);
+    quote.lang = g.lang;
+    quote.title = g.quote;
+    card.append(quote);
+  }
+  if (g.text) card.append(element('div', 'guide-message', g.text));
   if (!g.done) {
     (inPanel ? card : line).append(action('撤回', 'withdraw', () => save('guide', { gid: g.gid, remove: true })));
   }
@@ -674,25 +775,26 @@ function syncPassages() {
   const entries = guides.filter(g => g.block != null);
   // Reindex only when the passages or visible edits change. Unrelated live
   // updates must not split selected text nodes or close an open hover card.
-  const version = JSON.stringify([entries.map(g => [g.gid, g.block, g.lang, g.quote]),
+  const version = JSON.stringify([entries.map(g => [g.gid, g.block, g.lang, g.quote, g.edit]),
     entries.length && Array.from(items.values(), item => item.status)]);
   if (passageVersion !== version) {
     if (anchor?.dataset.gid) closePopup();
     passageVersion = version;
+    panelGuides = undefined;
     clearPassages();
     passages.clear();
     for (const g of entries) {
-      const row = locations?.get(g.block)?.row;
-      const column = row && [...row.querySelectorAll('.column')].find(c => c.lang === g.lang);
+      const location = locations?.get(g.block);
+      const column = location && [...location.row.querySelectorAll('.column')].find(c => c.lang === g.lang);
       if (!column) continue;
       const marks = markPassage(column, g);
       marks.forEach(bindMark);
-      passages.set(String(g.gid), { marks });
+      passages.set(String(g.gid), { location, marks });
     }
   }
   for (const g of entries) {
     const item = passages.get(String(g.gid));
-    if (!item) continue;
+    if (!item?.marks.length) continue;
     if (JSON.stringify(item.guide) !== JSON.stringify(g)) {
       item.guide = g;
       for (const mark of item.marks) mark.classList.toggle('handled', !!g.done);
@@ -775,13 +877,13 @@ function markItem(mark) {
 }
 function openPopup(mark) {
   clearTimeout(hideTimer);
-  if (!marksVisible || anchor === mark || !panel.hidden || !editor.hidden || !selectionButton.hidden) return;
+  if (!marksVisible || anchor === mark || !panel.hidden || !editor.hidden || !selectionActions.hidden) return;
   closePopup();
   anchor = mark;
   const item = markItem(mark);
   for (const node of item.marks) node.classList.add('linked');
   (item.guide ? item.marks[0] : mark).setAttribute('aria-expanded', 'true');
-  popup.setAttribute('aria-label', item.guide ? '选文指导' : '审阅改动');
+  popup.setAttribute('aria-label', item.guide?.edit ? '改写' : item.guide ? '选文指导' : '审阅改动');
   popup.replaceChildren(item.guide ? passageCard(item.guide) : makeCard(item, false));
   popup.hidden = false;
   popup.scrollTop = 0;
@@ -811,7 +913,7 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
-    if (selection) {
+    if (selection || selectionTimer) {
       dismissSelection();
       return;
     }
@@ -839,6 +941,14 @@ document.addEventListener('keydown', event => {
   }
 });
 
+function activeProposal(mark) {
+  const item = items.get(mark.dataset.prop);
+  if (item && !item.p.applied && !item.p.conflict) return item;
+  for (const node of mark.querySelectorAll(item?.p.applied ? 'del' : 'ins')) node.remove();
+  for (const node of mark.querySelectorAll('ins, del')) node.replaceWith(...node.childNodes);
+  mark.replaceWith(...mark.childNodes);
+}
+
 export function renderReviews(data, language, blockLocations) {
   const reopen = !panel.hidden;
   dismissSelection();
@@ -853,13 +963,8 @@ export function renderReviews(data, language, blockLocations) {
     items.set(String(p.id), { p, key: p.id + '/' + p.rev, location, marks: [], card: null });
   }
   for (const mark of document.querySelectorAll('article .prop')) {
-    const item = items.get(mark.dataset.prop);
-    if (!item || item.p.applied || item.p.conflict) {
-      for (const node of mark.querySelectorAll(item?.p.applied ? 'del' : 'ins')) node.remove();
-      for (const node of mark.querySelectorAll('ins, del')) node.replaceWith(...node.childNodes);
-      mark.replaceWith(...mark.childNodes);
-      continue;
-    }
+    const item = activeProposal(mark);
+    if (!item) continue;
     item.marks.push(mark);
     const badge = element('span', 'prop-badge');
     badge.setAttribute('aria-hidden', 'true');

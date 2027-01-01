@@ -92,8 +92,8 @@ export function renderPaper(data, view) {
       parents.push(section);
       sections.push(section);
     }
-    locations.set(b.id, { row, sections: parents.slice() });
     const column = lang => textColumn(b, lang, proposedBlocks.has(b.id));
+    locations.set(b.id, { row, sections: parents.slice(), column });
     if (b.crop) {
       const name = langs.map(lang => caption(b, lang)).join(' / ');
       pair.append(makeFigure(b, name, view === 'zh' && b.zh ? b.zh : b.en));

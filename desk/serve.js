@@ -96,9 +96,13 @@ function postGuide(req, res) {
       if (!blk) return fail(404, 'no such block');
       const quote = typeof b.quote === 'string' ? b.quote.replace(/\s+/g, ' ').trim().slice(0, 2000) : '';
       if (!quote) return fail(400, 'empty selection');
-      if (!text) return fail(400, 'empty');
-      G.items.push({ gid: G.next++, block: blk.id, file: blk.file, lines: blk.lines, lang: b.lang === 'zh' ? 'zh' : 'en',
-        quote, text, at: new Date().toISOString(), done: false });
+      // an edit: the reader's own new wording for the selected passage (text is then an optional note)
+      const edit = typeof b.edit === 'string' ? b.edit.replace(/\s+/g, ' ').trim().slice(0, 4000) : null;
+      if (edit != null && (!edit || edit === quote)) return fail(400, 'edit unchanged');
+      if (edit == null && !text) return fail(400, 'empty');
+      const item = { gid: G.next++, block: blk.id, file: blk.file, lines: blk.lines, lang: b.lang === 'zh' ? 'zh' : 'en', quote, text };
+      if (edit != null) item.edit = edit;
+      G.items.push({ ...item, at: new Date().toISOString(), done: false });
     } else {
       const id = Number(b.id), rev = Number(b.rev);
       if (!Number.isInteger(id) || id < 1 || !Number.isInteger(rev) || rev < 1) return fail(400, 'bad id or rev');
